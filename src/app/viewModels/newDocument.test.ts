@@ -317,6 +317,50 @@ describe('New document', () => {
     expect(bench.main.age.value).toBe('');
   });
 
+  it('a correction after the ficha message went out makes it the next one again', async () => {
+    const bench = Workbench.withCapture();
+    await bench.readSampleAsync();
+    for (let i = 0; i < 10; i++) {
+      await bench.main.copyNext();
+    }
+
+    bench.main.age.value = '31';
+
+    expect(bench.main.lines[9].isNext).toBe(true);
+    await bench.main.copyNext();
+    expect(bench.main.hasPendingWork).toBe(false);
+  });
+
+  it('a ficha typed by hand that went out in full belongs to another person than the next capture', async () => {
+    const bench = Workbench.withCapture();
+    const main = bench.main;
+    main.name.value = 'Lya Frost';
+    main.code.value = '#ZT4R';
+    main.isFemale = true;
+    main.age.value = '24';
+    main.ethnicity.value = 'Caucásica';
+    main.residence.value = 'Vinewood';
+    main.activeByC.value = '0';
+    main.bolos.value = '0';
+    main.arrests.value = '2';
+    for (let i = 0; i < 10; i++) {
+      await main.copyNext();
+    }
+
+    await bench.readSampleAsync();
+
+    expect(main.copiedLines.size).toBe(0);
+    expect(main.lines[0].isNext).toBe(true);
+  });
+
+  it('marking the sex before the capture keeps bringing the capture as the step that stands out', () => {
+    const bench = Workbench.withCapture();
+    bench.main.isMale = true;
+
+    expect(bench.main.pasteIsPrimary || bench.main.captureIsPrimary).toBe(true);
+    expect(bench.main.reportIsPrimary).toBe(false);
+  });
+
   it('something typed and then erased is not work', async () => {
     const bench = Workbench.withCapture();
     bench.main.name.value = 'a';

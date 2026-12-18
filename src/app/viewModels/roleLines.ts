@@ -48,6 +48,13 @@ export class RoleLines extends Observable {
     await this.lines.find((line) => line.isNext)?.copyAsync();
   }
 
+  /** Un mensaje que ha cambiado después de copiarlo vuelve a estar por copiar. */
+  uncopy(number: number): void {
+    if (this.copied.has(number)) {
+      this.setCopied(new Set([...this.copied].filter((copied) => copied !== number)));
+    }
+  }
+
   /** Otra ficha: todos los mensajes vuelven a estar por copiar. */
   forget(): void {
     this.setCopied(new Set());

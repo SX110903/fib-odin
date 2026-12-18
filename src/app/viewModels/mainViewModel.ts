@@ -253,19 +253,19 @@ export class MainViewModel extends Observable {
   // y, cuando el documento ya ha salido, empezar otro. Mientras se lee una captura, capturar no
   // destaca: aún no se sabe si trae ficha.
   get captureIsPrimary(): boolean {
-    return this.canCaptureScreen && !this.hasFicha && !this.isReading;
+    return this.canCaptureScreen && !this.hasPerson && !this.isReading;
   }
 
   get pasteIsPrimary(): boolean {
-    return !this.canCaptureScreen && !this.hasFicha && !this.isReading;
+    return !this.canCaptureScreen && !this.hasPerson && !this.isReading;
   }
 
   get reportIsPrimary(): boolean {
-    return this.hasFicha && !this.isWarrantNeeded && !this.newDocumentIsPrimary;
+    return this.hasPerson && !this.isWarrantNeeded && !this.newDocumentIsPrimary;
   }
 
   get saveBothIsPrimary(): boolean {
-    return this.hasFicha && this.isWarrantNeeded && !this.newDocumentIsPrimary;
+    return this.hasPerson && this.isWarrantNeeded && !this.newDocumentIsPrimary;
   }
 
   get newDocumentIsPrimary(): boolean {
@@ -318,6 +318,12 @@ export class MainViewModel extends Observable {
 
   // Hay ficha en cuanto hay algún dato, leído o escrito a mano. Una captura en la que no se encuentra
   // ninguna no cuenta: no hay mensaje que copiar ni documento que hacer, y toca traer otra.
+  // Se sabe de quién es en cuanto hay nombre o código: hasta entonces lo que destaca es traer la ficha,
+  // aunque ya se haya marcado el género para copiar el noveno mensaje.
+  get hasPerson(): boolean {
+    return this.form.name.value.trim().length > 0 || this.form.code.value.trim().length > 0;
+  }
+
   get hasFicha(): boolean {
     return this.form.fields.some((field) => field.value.length > 0);
   }
@@ -506,7 +512,8 @@ export class MainViewModel extends Observable {
 
   private onRead({ reading, area, ficha, elapsedMs }: FichaCapture): void {
     // Lo copiado antes de la primera ficha es el inicio del rol de esta: se sigue por donde iba.
-    const replaces = this.fichaRead;
+    // Una ficha escrita a mano que ya salió entera en el último mensaje también era de otra persona.
+    const replaces = this.fichaRead || this.copiedLines.has(this.lines.length);
     this.report.useCapture(ficha, reading.photo);
     this.warrant.useCapture();
 
@@ -593,7 +600,12 @@ export class MainViewModel extends Observable {
     // Un dato corregido a mano cambia los mensajes y los documentos: lo que hubiera salido ya no vale.
     if (!this.filling) {
       this.typed.add(field);
-      this.wentOut.clear();
+      // El último mensaje ya no dice lo mismo: vuelve a tocar copiarlo.
+      this.roles.uncopy(this.lines.length);
+      // Los documentos solo llevan el nombre y el código (la solicitud, algo más).
+      if (field === this.form.name || field === this.form.code || this.isWarrantNeeded) {
+        this.wentOut.clear();
+      }
     }
 
     this.regenerate();

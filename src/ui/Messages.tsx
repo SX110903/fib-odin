@@ -9,7 +9,7 @@ export function Messages({ main }: { main: MainViewModel }) {
   const next = main.lines.find((line) => line.isNext);
   const canCopyNext = next !== undefined && !main.isReading;
   // Sin ficha se puede ir copiando el inicio, pero lo que destaca es traerla.
-  const lead = main.hasFicha;
+  const lead = main.hasPerson;
   const row = useRef<HTMLDivElement>(null);
 
   // Tras leer una ficha, la fila de «Copiar siguiente» a la vista: en una ventana estrecha o baja
@@ -70,7 +70,7 @@ function MessageCard({ main, line }: { main: MainViewModel; line: RoleLineViewMo
       <div className="message-actions">
         <button
           type="button"
-          className={classes('button copy', line.isNext && canCopy && main.hasFicha && 'primary', line.justCopied && 'copied')}
+          className={classes('button copy', line.isNext && canCopy && main.hasPerson && 'primary', line.justCopied && 'copied')}
           aria-disabled={!canCopy}
           onClick={() => perform(main, line.copyCommand.execute())}
         >
