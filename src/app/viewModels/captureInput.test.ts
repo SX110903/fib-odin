@@ -73,14 +73,14 @@ describe('Capture input', () => {
     expect(bench.main.status).toBe('No he podido capturar la pantalla. Usa Win+Mayús+S y luego Ctrl+V.');
   });
 
-  it('asks for the game window when the screen picked is the one Tai is on', async () => {
+  it('asks for the game window when the screen picked is the one ODIN is on', async () => {
     const bench = new Workbench({ screen: { grab: () => Promise.reject(failure(wholeScreen)) } });
 
     await bench.main.captureScreenAsync();
 
     expect(bench.main.statusKind).toBe(StatusKind.Warning);
     expect(bench.main.status).toBe(
-      'Has elegido la pantalla entera, y en ella sale Tai y no el juego. Elige la ventana del juego o usa Win+Mayús+S y luego Ctrl+V.',
+      'Has elegido la pantalla entera, y en ella sale ODIN y no el juego. Elige la ventana del juego o usa Win+Mayús+S y luego Ctrl+V.',
     );
     expect(bench.engine.calls).toBe(0);
   });

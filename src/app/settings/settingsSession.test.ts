@@ -5,7 +5,7 @@ import { SettingsSession } from './settingsSession';
 import { SettingsStore } from './settingsStore';
 
 describe('SettingsSession', () => {
-  // Dos pestañas de Tai comparten el localStorage, pero cada una lo leyó al abrirse.
+  // Dos pestañas de ODIN comparten el localStorage, pero cada una lo leyó al abrirse.
   it('a change in one tab keeps what another tab saved after it opened', () => {
     const storage = new MemoryStorage();
     const older = new SettingsSession(new SettingsStore(storage));
@@ -14,13 +14,13 @@ describe('SettingsSession', () => {
     newer.update((current) => current.with({ agent: 'Ana Ruiz [1234]', prosecutor: 'Elena Soto' }));
     const stale = older.current.with({ requester: 'Luis Vega' });
     older.update(() => stale);
-    older.update((current) => current.with({ template: new RoleTemplate('CaraMatch', 'nacional') }));
+    older.update((current) => current.with({ template: new RoleTemplate('CaraMatch', 'B.X123') }));
 
     const saved = new SettingsStore(storage).load();
     expect(saved.agent).toBe('Ana Ruiz [1234]');
     expect(saved.prosecutor).toBe('Elena Soto');
     expect(saved.requester).toBe('Luis Vega');
-    expect(saved.template).toEqual(new RoleTemplate('CaraMatch', 'nacional'));
+    expect(saved.template).toEqual(new RoleTemplate('CaraMatch', 'B.X123'));
     expect([older.current.agent, older.current.prosecutor]).toEqual(['', '']);
   });
 
@@ -36,14 +36,14 @@ describe('SettingsSession', () => {
     second.report.agent = 'Iker Soto [5678]';
     first.report.requester = 'Luis Vega';
 
-    expect(first.main.program).toBe('FaceSDK');
-    expect(first.main.lines[0].text).toContain('FaceSDK');
+    expect(first.main.program).toBe('ODIN');
+    expect(first.main.lines[1].text).toContain('"S.O. ODIN Usuario:');
     expect(first.report.agent).toBe('Ana Ruiz [1234]');
     const saved = new SettingsStore(storage).load();
     expect([saved.template.program, saved.agent, saved.requester]).toEqual(['CaraMatch', 'Iker Soto [5678]', 'Luis Vega']);
   });
 
-  it('the agent typed in another tab is still there when Tai opens again', () => {
+  it('the agent typed in another tab is still there when ODIN opens again', () => {
     const storage = new MemoryStorage();
     const first = new Workbench({ storage });
     const second = new Workbench({ storage });
@@ -59,18 +59,18 @@ describe('SettingsSession', () => {
     expect(reopened.main.showWelcome).toBe(false);
   });
 
-  // El programa y el ámbito van en la misma plantilla, pero cada pestaña cambia solo uno.
-  it('«Programa» and «Base de datos a nivel» changed in different tabs both stay', () => {
+  // El programa y el usuario van en la misma plantilla, pero cada pestaña cambia solo uno.
+  it('«Programa» and «Usuario» changed in different tabs both stay', () => {
     const storage = new MemoryStorage();
     const first = new Workbench({ storage });
     const second = new Workbench({ storage });
 
-    second.main.scope = 'federal';
+    second.main.user = 'C.K210';
     first.main.program = 'CaraMatch';
-    second.main.scope = 'nacional';
+    second.main.user = 'B.X123';
 
     const reopened = new Workbench({ storage });
-    expect([reopened.main.program, reopened.main.scope]).toEqual(['CaraMatch', 'nacional']);
+    expect([reopened.main.program, reopened.main.user]).toEqual(['CaraMatch', 'B.X123']);
   });
 
   it('a change that could not be saved still holds after the next one, until it can be saved', () => {

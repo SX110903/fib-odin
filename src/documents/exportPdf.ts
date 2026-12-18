@@ -32,7 +32,7 @@ export async function pngToPdf(png: Blob, title?: string): Promise<Blob> {
     format: [width, height],
     compress: true,
   });
-  pdf.setProperties({ title: title ?? '', creator: 'Tai' });
+  pdf.setProperties({ title: title ?? '', creator: 'ODIN' });
 
   // Sin pérdida y con la compresión rápida: la imagen es casi todo papel blanco y apenas gana con más.
   pdf.addImage(bytes, 'PNG', 0, 0, width, height, undefined, 'FAST');

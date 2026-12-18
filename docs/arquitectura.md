@@ -1,6 +1,6 @@
-# Arquitectura de Tai web
+# Arquitectura de ODIN web
 
-Tai web es la versión para navegador de [Tai](https://github.com/SX110903/facesdk). Lee una captura de la Ficha Gubernamental del MDC de GTAHUB y prepara los cuatro mensajes del reconocimiento facial (/me, /do, /me, /do), el Informe Técnico TI y, si hace falta, la Solicitud de Orden de Busca y Captura. Hace lo mismo que la app de escritorio, con los mismos textos y documentos, sin instalar nada.
+ODIN web es la versión para el FIB de [Tai web](https://github.com/SX110903/facesdk-web), que a su vez lleva al navegador la app de escritorio [Tai](https://github.com/SX110903/facesdk). Lee una captura de la Ficha Gubernamental del MDC de GTAHUB y prepara los mensajes del reconocimiento facial con ODIN y el Informe Oficial del Evidence Response Team. Donde este documento habla de Tai, el Informe TI o la Solicitud de Orden de Busca y Captura, describe lo heredado de Tai web: la solicitud sigue en el código, pero la página no la enseña.
 
 ## Objetivos
 
@@ -13,7 +13,7 @@ Tai web es la versión para navegador de [Tai](https://github.com/SX110903/faces
 - No sube las capturas a ningún servidor. Todo se procesa en el navegador; Vercel solo sirve archivos estáticos.
 - No escribe en el juego. El navegador solo puede dejar el texto en el portapapeles.
 - No se instala ni se actualiza: siempre se sirve la última versión.
-- No hace reconocimiento facial. FaceSDK es solo el nombre del programa dentro del rol.
+- No hace reconocimiento facial. ODIN es solo el nombre del sistema dentro del rol.
 
 ## Pila
 

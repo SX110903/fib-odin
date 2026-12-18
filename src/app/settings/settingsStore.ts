@@ -12,7 +12,7 @@ export type SettingsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 /** Las claves de ajustes.json de escritorio, para que se lea igual en las dos versiones. */
 interface StoredSettings {
   programa?: unknown;
-  ambito?: unknown;
+  usuario?: unknown;
   agente?: unknown;
   solicitante?: unknown;
   departamentoSolicitante?: unknown;
@@ -23,12 +23,12 @@ interface StoredSettings {
 
 /**
  * Guarda los ajustes en el localStorage de la página, con las claves de escritorio. Si faltan o
- * están rotos se usan los valores de siempre: un ajuste estropeado nunca debe impedir usar Tai.
+ * están rotos se usan los valores de siempre: un ajuste estropeado nunca debe impedir usar ODIN.
  */
 export class SettingsStore {
   constructor(
     private readonly storage: SettingsStorage | null = browserStorage(),
-    readonly key: string = 'tai.ajustes',
+    readonly key: string = 'odin.ajustes',
   ) {}
 
   /** Lo guardado, o fallback si no hay nada guardado o no se puede leer. */
@@ -46,7 +46,7 @@ export class SettingsStore {
 
       const s = stored as StoredSettings;
       return new UserSettings(
-        new RoleTemplate(textOf(s.programa), textOf(s.ambito)),
+        new RoleTemplate(textOf(s.programa), textOf(s.usuario)),
         ChatText.clean(textOf(s.agente)),
         ChatText.clean(textOf(s.solicitante)),
         or(ChatText.clean(textOf(s.departamentoSolicitante)), TiReport.requesterDepartment),
@@ -68,7 +68,7 @@ export class SettingsStore {
 
     const stored: StoredSettings = {
       programa: settings.template.program,
-      ambito: settings.template.scope,
+      usuario: settings.template.user,
       agente: settings.agent,
       solicitante: settings.requester,
       departamentoSolicitante: settings.requesterDepartment,

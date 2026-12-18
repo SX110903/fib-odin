@@ -2,7 +2,7 @@ import { RoleTemplate } from '../../core/roles/roleTemplate';
 import type { SettingsStore } from './settingsStore';
 import type { UserSettings } from './userSettings';
 
-// Los ajustes uno a uno, como se guardan: el programa y el ámbito van en la misma plantilla, pero
+// Los ajustes uno a uno, como se guardan: el programa y el usuario van en la misma plantilla, pero
 // cada uno se cambia por su lado.
 type Fields = ReturnType<typeof fieldsOf>;
 
@@ -41,10 +41,10 @@ export class SettingsSession {
 }
 
 function fieldsOf({ template, ...rest }: UserSettings) {
-  return { ...rest, program: template.program, scope: template.scope };
+  return { ...rest, program: template.program, user: template.user };
 }
 
-function withFields(settings: UserSettings, { program, scope, ...rest }: Partial<Fields>): UserSettings {
-  const template = new RoleTemplate(program ?? settings.template.program, scope ?? settings.template.scope);
+function withFields(settings: UserSettings, { program, user, ...rest }: Partial<Fields>): UserSettings {
+  const template = new RoleTemplate(program ?? settings.template.program, user ?? settings.template.user);
   return settings.with({ ...rest, template });
 }

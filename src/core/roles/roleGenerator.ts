@@ -4,49 +4,48 @@ import { RoleLine } from './roleLine';
 import { RoleTemplate } from './roleTemplate';
 
 /**
- * Escribe los cuatro mensajes del reconocimiento facial (/me, /do, /me, /do) con los
- * datos de la ficha. Cada uno es una sola línea para pegar en el chat.
+ * Escribe los mensajes del reconocimiento facial con ODIN, del inicio de sesión al resultado, y
+ * por último la ficha con sus datos. Cada uno es una sola línea para pegar en el chat.
  */
 export class RoleGenerator {
   constructor(private readonly template: RoleTemplate = RoleTemplate.default) {}
 
   generate(ficha: Ficha): readonly RoleLine[] {
-    return [this.extractFrame(ficha), this.runComparison(), this.saveResult(ficha), RoleGenerator.showFicha(ficha)];
+    const { program, user } = this.template;
+    const fixed = (command: string, text: string) => new Slots().line(command, text);
+
+    return [
+      fixed('/me', 'accede con sus credenciales al ordenador.'),
+      fixed(
+        '/do',
+        `En esta podrías ver una pantalla con el inicio de sesión y se leería en el "S.O. ${program} Usuario: ${user} Contraseña: **"`,
+      ),
+      fixed('/me', 'introduce un Pendrive en el ordenador para cargar la imagen'),
+      fixed('/do', 'se abriría una ventana externa donde se vería una imagen PNG.'),
+      fixed('/me', 'copiaría la foto en una carpeta dedicada a fotos llamada “Fotos RF”.'),
+      fixed(
+        '/me',
+        `Abre la aplicación ${program} y lleva el puntero hasta la opción “Reconocimiento facial” tras esto hizo “Doble Click” sobre este, ` +
+          'arrastraría la foto desde la carpeta hasta esta.',
+      ),
+      fixed('/do', `Vería en la pantalla la foto ya subida en el ${program}`),
+      fixed('/me', 'Hace “Doble Click” sobre el botón de reconocimiento facial.'),
+      this.search(ficha),
+      RoleGenerator.showFicha(ficha),
+    ];
   }
 
-  private extractFrame(ficha: Ficha): RoleLine {
+  private search(ficha: Ficha): RoleLine {
     const slots = new Slots();
     const subject =
-      ficha.sex === Sex.Female
-        ? 'de la sujeta'
-        : ficha.sex === Sex.Male
-          ? 'del sujeto'
-          : slots.missing(FichaField.Sex, 'del sujeto');
+      ficha.sex === Sex.Female ? 'la sujeta' : ficha.sex === Sex.Male ? 'el sujeto' : slots.missing(FichaField.Sex, 'el sujeto');
 
     return slots.line(
-      '/me',
-      `abre el clip en la laptop, lo pausa en el rostro ${subject} y extrae el fotograma como imagen. ` +
-        `Inicia el programa ${this.template.program} y sube la imagen de ${slots.text(FichaField.Code, ficha.code)} ` +
-        'en un archivo codificado en TIFF al programa.',
-    );
-  }
-
-  private runComparison(): RoleLine {
-    return new Slots().line(
       '/do',
-      `${this.template.program} comenzaría a comparar todos los rostros con la base de datos a nivel ${this.template.scope}. ` +
-        'La pantalla iría indicando 30%... 60%... 80%... 100%. ROSTRO ENCONTRADO. ' +
-        'Se ha encontrado una similitud con un rostro en la base de datos.',
-    );
-  }
-
-  // Si la ficha no carga la foto no hay nada con qué comparar el fotograma.
-  private saveResult(ficha: Ficha): RoleLine {
-    return new Slots().line(
-      '/me',
-      ficha.photoLoaded
-        ? `abre la ficha que devuelve el programa, compara su foto con el fotograma, guarda ambos en la carpeta de la causa y cierra ${this.template.program}.`
-        : `abre la ficha que devuelve el programa, la guarda junto al fotograma en la carpeta de la causa y cierra ${this.template.program}.`,
+      `${this.template.program} realizaría una búsqueda con los algoritmos biométricos donde se capturan los datos vitales del individuo ` +
+        'y se los envía al sistema de búsqueda para una comparación de uno a uno. El sistema compara matemáticamente la plantilla de ' +
+        'las muestras biométricas a través de grafos imposibilitando el uso de análisis de retina por las gafas que lleva ' +
+        `${subject} en la imagen y busca la comparación con las plantillas del MDC y base de datos de la ciudad.`,
     );
   }
 

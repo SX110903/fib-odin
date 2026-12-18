@@ -12,8 +12,8 @@ export class DiagnosticReport {
 
   /** El formulario de error del repositorio, con el título y la versión ya puestos. */
   static readonly issueUrl =
-    'https://github.com/SX110903/facesdk-web/issues/new?template=error.yml&title=' +
-    encodeURIComponent(`Problema con Tai web ${version}`) +
+    'https://github.com/SX110903/fib-odin/issues/new?template=error.yml&title=' +
+    encodeURIComponent(`Problema con ODIN web ${version}`) +
     '&version=' +
     version;
 
@@ -23,7 +23,7 @@ export class DiagnosticReport {
    */
   static summary(engine: Pick<ReadingEngine, 'status'>, lastStatus: string, person: readonly string[] = []): string {
     return [
-      `Tai web ${version}`,
+      `ODIN web ${version}`,
       'Navegador: ' + (globalThis.navigator?.userAgent ?? 'desconocido'),
       // Sin aislamiento entre orígenes el OCR lee con un solo hilo y tarda más.
       'Aislamiento entre orígenes: ' + (globalThis.crossOriginIsolated === true ? 'sí' : 'no'),

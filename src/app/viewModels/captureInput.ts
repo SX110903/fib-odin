@@ -202,7 +202,7 @@ function screenFailure(error: unknown): [string, StatusKind] {
   switch (error instanceof Error ? error.name : '') {
     case wholeScreen:
       return [
-        'Has elegido la pantalla entera, y en ella sale Tai y no el juego. Elige la ventana del juego o usa Win+Mayús+S y luego Ctrl+V.',
+        'Has elegido la pantalla entera, y en ella sale ODIN y no el juego. Elige la ventana del juego o usa Win+Mayús+S y luego Ctrl+V.',
         StatusKind.Warning,
       ];
     case noFrame:

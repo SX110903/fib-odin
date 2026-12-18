@@ -39,7 +39,7 @@ export function FichaCard({ main }: { main: MainViewModel }) {
             <Check
               checked={main.photoMissing}
               onChange={(checked) => (main.photoMissing = checked)}
-              title="Márcalo si en la ficha sale «Editar ficha» en vez de la foto: el /me no comparará la foto con el fotograma."
+              title="Márcalo si en la ficha sale «Editar ficha» en vez de la foto: el informe no sacará la foto de la ficha."
             >
               La ficha no carga la foto
             </Check>

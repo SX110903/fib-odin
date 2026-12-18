@@ -8,7 +8,7 @@ import { SettingsStore } from './settingsStore';
 import { UserSettings } from './userSettings';
 
 const sample = new UserSettings(
-  new RoleTemplate('CaraMatch', 'nacional'),
+  new RoleTemplate('CaraMatch', 'B.X123'),
   'Ana Ruiz [1234]',
   'Luis Vega',
   'Fiscalía',
@@ -19,7 +19,7 @@ const sample = new UserSettings(
 
 function storing(text: string): SettingsStore {
   const storage = new MemoryStorage();
-  storage.setItem('tai.ajustes', text);
+  storage.setItem('odin.ajustes', text);
   return new SettingsStore(storage);
 }
 
@@ -44,9 +44,9 @@ describe('SettingsStore', () => {
     const storage = new MemoryStorage();
     new SettingsStore(storage).save(sample);
 
-    const json = storage.getItem('tai.ajustes')!;
+    const json = storage.getItem('odin.ajustes')!;
     expect(json).toContain('"programa": "CaraMatch"');
-    expect(json).toContain('"ambito": "nacional"');
+    expect(json).toContain('"usuario": "B.X123"');
     expect(json).toContain('"agente": "Ana Ruiz [1234]"');
     expect(json).toContain('"solicitante": "Luis Vega"');
     expect(json).toContain('"departamentoSolicitante": "Fiscalía"');
@@ -56,16 +56,16 @@ describe('SettingsStore', () => {
     const storage = new MemoryStorage();
     new SettingsStore(storage).save(sample);
 
-    const json = storage.getItem('tai.ajustes')!;
+    const json = storage.getItem('odin.ajustes')!;
     expect(json).toContain('"fiscal": "Elena Soto"');
     expect(json).toContain('"tribunal": "Tribunal de Paleto"');
     expect(json).toContain('"lugarFirma": "Paleto Bay"');
   });
 
-  it('reads what the desktop version 1.1 wrote', () => {
+  it('reads settings saved without the warrant keys', () => {
     const settings = storing(`{
-      "programa": "FaceSDK",
-      "ambito": "estatal",
+      "programa": "ODIN",
+      "usuario": "A.W465",
       "agente": "Ana Ruiz [1234]",
       "solicitante": "",
       "departamentoSolicitante": "Fiscalía"

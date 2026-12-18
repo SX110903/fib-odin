@@ -1,5 +1,5 @@
 /*
-  La paleta de escritorio (Temas/Paleta.axaml), clara y oscura según el sistema. Las hojas de los
+  Los colores del FIB: negro, grises y el dorado de sus documentos, clara y oscura según el sistema. Las hojas de los
   documentos tienen sus propios colores y no heredan nada de aquí.
 */
 
@@ -23,51 +23,51 @@
 :root,
 .light {
   color-scheme: light;
-  --background: #f4f2ee;
+  --background: #f1f1ef;
   --surface: #ffffff;
-  --surface-raised: #f8f6f2;
-  --surface-hover: #ece9e3;
-  --border: #e3dfd7;
-  --border-strong: #cbc5bb;
-  --text: #27241f;
-  --text-soft: #6b655c;
-  --text-faint: #9a938a;
-  --amber: #d99a1e;
-  --amber-dark: #c48912;
-  --amber-text: #8a5f0a;
-  --amber-background: #fbf1d9;
-  --amber-border: #e8c86f;
-  --on-amber: #241a05;
-  --blue: #2d5bb0;
-  --blue-background: #e8effb;
+  --surface-raised: #f7f7f5;
+  --surface-hover: #e8e8e5;
+  --border: #dcdcd8;
+  --border-strong: #c2c2bd;
+  --text: #1a1a1a;
+  --text-soft: #5c5c58;
+  --text-faint: #8c8c87;
+  --amber: #bf9000;
+  --amber-dark: #a67d00;
+  --amber-text: #7a5c00;
+  --amber-background: #f6eed3;
+  --amber-border: #dbbf6b;
+  --on-amber: #161100;
+  --blue: #1f4b8f;
+  --blue-background: #e7eef8;
   --green: #2f8f5b;
   --green-background: #e6f4eb;
   --red: #c2443a;
   --red-background: #fbe9e7;
-  --backdrop: #27241f73;
+  --backdrop: #1a1a1a73;
   --font: Inter, 'Segoe UI', system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --background: #1b1a17;
-    --surface: #242320;
-    --surface-raised: #2d2b27;
-    --surface-hover: #37342e;
-    --border: #3a3832;
-    --border-strong: #4d4a42;
-    --text: #edeae3;
-    --text-soft: #a8a298;
-    --text-faint: #7e786e;
-    --amber: #f2b632;
-    --amber-dark: #ffc84d;
-    --amber-text: #f2b632;
-    --amber-background: #3a2f12;
-    --amber-border: #6b5520;
-    --on-amber: #1f1600;
+    --background: #121212;
+    --surface: #1c1c1c;
+    --surface-raised: #242424;
+    --surface-hover: #2e2e2e;
+    --border: #333333;
+    --border-strong: #484848;
+    --text: #ececec;
+    --text-soft: #a3a3a3;
+    --text-faint: #767676;
+    --amber: #d4a72c;
+    --amber-dark: #e6bb45;
+    --amber-text: #d4a72c;
+    --amber-background: #332a10;
+    --amber-border: #6a5520;
+    --on-amber: #161100;
     --blue: #8fb0f2;
-    --blue-background: #1f2a40;
+    --blue-background: #1d2738;
     --green: #5cc48a;
     --green-background: #1e3328;
     --red: #f0665c;

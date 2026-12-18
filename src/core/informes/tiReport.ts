@@ -2,8 +2,8 @@ import { type Ficha, Sex } from '../fichas/ficha';
 import { ChatText } from '../roles/chatText';
 
 /**
- * El Informe Técnico TI de reconocimiento facial: los mismos campos y valores de partida que la
- * plantilla de fiscalia-documento, y lo que se puede sacar de la ficha.
+ * El informe de reconocimiento facial: los valores de partida y lo que se puede sacar de la ficha.
+ * La hoja es la del Informe Oficial del ERT; los campos que no salen en ella se quedan con su valor.
  */
 export class TiReport {
   static readonly resolverDepartment = 'TI — Reconocimiento Facial';
@@ -12,11 +12,11 @@ export class TiReport {
   static readonly reason = 'Reconocimiento Facial';
   static readonly study = 'Reconocimiento Facial';
   static readonly studyPlace = 'Laboratorio Interno';
-  static readonly resources = 'Sistema ROC, MDC Report, DC., Registro de propiedades de los EE.UU.';
+  static readonly resources = 'Laboratorio Interno - Sistema ODIN - MDC Report - DC - Registro de propiedades de los EE.UU';
 
-  /** Fecha y hora siempre en UTC+0, como en la web, sea cual sea la hora del equipo. */
+  /** La fecha de emisión como la plantilla del ERT, MM/DD/AAAA, y en UTC sea cual sea la hora del equipo. */
   static date(now: Date): string {
-    return `${utcDay(now)} ${pad(now.getUTCHours(), 2)}:${pad(now.getUTCMinutes(), 2)} UTC`;
+    return `${pad(now.getUTCMonth() + 1, 2)}/${pad(now.getUTCDate(), 2)}/${pad(now.getUTCFullYear(), 4)}`;
   }
 
   /** La primera palabra del nombre; el resto es apellido, aunque sea compuesto. */

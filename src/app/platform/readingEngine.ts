@@ -10,7 +10,7 @@ export interface CaptureRead {
   readonly reading: FichaReading;
 }
 
-/** El OCR que lleva Tai, como lo ven los modelos. En la página es el de src/ocr/engine.ts. */
+/** El OCR que lleva ODIN, como lo ven los modelos. En la página es el de src/ocr/engine.ts. */
 export interface ReadingEngine {
   read(image: RgbaImage, signal?: AbortSignal): Promise<CaptureRead>;
 

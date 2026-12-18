@@ -15,7 +15,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** La página con una ficha escrita a mano: con todos los datos, los cuatro mensajes están listos. */
+/** La página con una ficha escrita a mano: con todos los datos, los diez mensajes están listos. */
 function page(options?: WorkbenchOptions): Workbench {
   const bench = new Workbench(options);
   const { main } = bench;
@@ -56,7 +56,7 @@ function tabTo(control: HTMLElement): void {
   control.focus();
 }
 
-/** Espacio donde esté el foco. Devuelve si el navegador haría lo de siempre, es decir, si Tai no la ha tomado. */
+/** Espacio donde esté el foco. Devuelve si el navegador haría lo de siempre, es decir, si ODIN no la ha tomado. */
 const space = () => fireEvent.keyDown(document.activeElement!, { key: ' ', code: 'Space' });
 
 const image = () => new File(['no es un png'], 'ficha.png', { type: 'image/png' });
@@ -102,39 +102,24 @@ describe('los atajos de la página', () => {
     expect(status().textContent).toContain('No hay ninguna imagen en el portapapeles.');
   });
 
-  it('Ctrl+1 a Ctrl+4 copian cada uno su mensaje y lo anuncian, también con el teclado numérico', async () => {
+  it('Ctrl+1 a Ctrl+4 y Ctrl+6 no son de ODIN: los diez mensajes van con Espacio y la tecla hace lo de siempre', async () => {
     const bench = page();
-    const { lines } = bench.main;
-    const announced = () => [...document.querySelectorAll('[aria-live]')].map((region) => region.textContent);
-
-    for (const [n, code] of [
-      [1, 'Digit1'],
-      [2, 'Digit2'],
-      [3, 'Numpad3'],
-      [4, 'Digit4'],
-    ] as const) {
-      expect(fireEvent.keyDown(document.body, { key: String(n), code, ctrlKey: true })).toBe(false);
-      await settle();
-      expect(bench.clipboard.text).toBe(message(lines[n - 1]));
-      expect(announced()).toContain(`Mensaje ${n} copiado.`);
-    }
-  });
-
-  it('Ctrl+6 copia la solicitud de Búsqueda y Captura; sin ella, dice cómo prepararla', async () => {
-    const bench = page();
-    const copy = vi.spyOn(bench.main.warrant.copyCommand, 'execute').mockResolvedValue(undefined);
-
-    expect(fireEvent.keyDown(document.body, { key: '6', code: 'Digit6', ctrlKey: true })).toBe(false);
-    await settle();
-    expect(copy).not.toHaveBeenCalled();
-    expect(status().textContent).toBe('Para copiar la solicitud, marca antes «Es para una Búsqueda y Captura».');
-
     act(() => {
       bench.main.isWarrantNeeded = true;
     });
-    fireEvent.keyDown(document.body, { key: '6', code: 'Numpad6', ctrlKey: true });
+    const report = vi.spyOn(bench.main.report.copyCommand, 'execute').mockResolvedValue(undefined);
+    const warrant = vi.spyOn(bench.main.warrant.copyCommand, 'execute').mockResolvedValue(undefined);
+    const before = bench.main.status;
+
+    for (const code of ['Digit1', 'Digit2', 'Numpad3', 'Digit4', 'Digit6', 'Numpad6']) {
+      expect(fireEvent.keyDown(document.body, { key: code.at(-1), code, ctrlKey: true })).toBe(true);
+    }
     await settle();
-    expect(copy).toHaveBeenCalledTimes(1);
+
+    expect(bench.clipboard.text).toBeNull();
+    expect(report).not.toHaveBeenCalled();
+    expect(warrant).not.toHaveBeenCalled();
+    expect(bench.main.status).toBe(before);
   });
 
   it('Ctrl+S guarda el PDF del informe o, con Búsqueda y Captura, los dos, y no la página', async () => {
@@ -157,18 +142,21 @@ describe('los atajos de la página', () => {
     expect(report).toHaveBeenCalledTimes(1);
   });
 
-  it('Espacio copia el siguiente mensaje y los puntos enseñan por cuál se va', async () => {
+  it('Espacio copia el siguiente mensaje, lo anuncia y los puntos enseñan por cuál se va', async () => {
     const bench = page();
     const { lines } = bench.main;
+    const announced = () => [...document.querySelectorAll('[aria-live]')].map((region) => region.textContent);
 
     expect(fireEvent.keyDown(document.body, { key: ' ', code: 'Space' })).toBe(false);
     await settle();
     expect(bench.clipboard.text).toBe(message(lines[0]));
+    expect(announced()).toContain('Mensaje 1 copiado.');
 
     fireEvent.keyDown(document.body, { key: ' ', code: 'Space' });
     await settle();
     expect(bench.clipboard.text).toBe(message(lines[1]));
-    expect(screen.getByRole('img', { name: '2 de 4 copiados' })).toBeTruthy();
+    expect(announced()).toContain('Mensaje 2 copiado.');
+    expect(screen.getByRole('img', { name: '2 de 10 copiados' })).toBeTruthy();
   });
 
   it('si el navegador no deja copiar, lo dice en la barra de estado', async () => {
@@ -196,18 +184,26 @@ describe('los atajos de la página', () => {
 
   it('sin Bloq Num, Ctrl con el teclado numérico mueve el cursor del campo y no copia', async () => {
     const bench = page();
+    const copy = vi.spyOn(bench.main.report.copyCommand, 'execute').mockResolvedValue(undefined);
     const field = screen.getByRole('textbox', { name: 'Residencia' });
     field.focus();
 
+    expect(fireEvent.keyDown(field, { key: 'Clear', code: 'Numpad5', ctrlKey: true })).toBe(true);
     expect(fireEvent.keyDown(field, { key: 'ArrowLeft', code: 'Numpad4', ctrlKey: true })).toBe(true);
     expect(fireEvent.keyDown(field, { key: 'End', code: 'Numpad1', ctrlKey: true })).toBe(true);
     await settle();
+    expect(copy).not.toHaveBeenCalled();
     expect(bench.clipboard.text).toBeNull();
 
-    // Las cifras de arriba valen por la tecla y no por lo que escriben: en AZERTY, Ctrl+1 da «&».
-    expect(fireEvent.keyDown(field, { key: '&', code: 'Digit1', ctrlKey: true })).toBe(false);
+    // Con Bloq Num, el 5 del teclado numérico copia el informe.
+    expect(fireEvent.keyDown(field, { key: '5', code: 'Numpad5', ctrlKey: true })).toBe(false);
     await settle();
-    expect(bench.clipboard.text).toBe(message(bench.main.lines[0]));
+    expect(copy).toHaveBeenCalledTimes(1);
+
+    // La cifra de arriba vale por la tecla y no por lo que escribe: en AZERTY, Ctrl+5 da «(».
+    expect(fireEvent.keyDown(field, { key: '(', code: 'Digit5', ctrlKey: true })).toBe(false);
+    await settle();
+    expect(copy).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -250,7 +246,7 @@ describe('Espacio con el foco en un control', () => {
     expect(bench.clipboard.text).toBe(message(bench.main.lines[1]));
   });
 
-  it('tras un clic, Espacio sigue siendo de Tai aunque no quede nada que copiar: si no, volvería a pulsar el control', async () => {
+  it('tras un clic, Espacio sigue siendo de ODIN aunque no quede nada que copiar: si no, volvería a pulsar el control', async () => {
     const bench = new Workbench({ screen: { grab: async () => pngOf(sampleCapture()) } });
     let open = () => {};
     bench.engine.gate = new Promise((resolve) => (open = resolve));
@@ -269,7 +265,7 @@ describe('Espacio con el foco en un control', () => {
       expect(bench.clipboard.text).toBe(message(line));
     }
 
-    // Con los cuatro copiados, tampoco, ni manteniéndola pulsada: el navegador pulsa el control al soltarla.
+    // Con todos copiados, tampoco, ni manteniéndola pulsada: el navegador pulsa el control al soltarla.
     expect(space()).toBe(false);
     expect(fireEvent.keyDown(document.activeElement!, { key: ' ', code: 'Space', repeat: true })).toBe(false);
   });
@@ -280,13 +276,15 @@ describe('Espacio con el foco en un control', () => {
     clickWithMouse(screen.getByRole('button', { name: 'Copiar 2' }));
     await settle();
 
-    for (const n of [1, 3, 4]) {
+    for (const line of lines.filter((line) => line.number !== 2)) {
       space();
       await settle();
-      expect(bench.clipboard.text).toBe(message(lines[n - 1]));
+      expect(bench.clipboard.text).toBe(message(line));
     }
 
     expect(space()).toBe(false);
+    await settle();
+    expect(bench.clipboard.text).toBe(message(lines[lines.length - 1]));
   });
 
   it('en un control al que se llega con el teclado, Espacio lo pulsa como siempre', async () => {
@@ -301,20 +299,24 @@ describe('Espacio con el foco en un control', () => {
 });
 
 describe('«Copiar siguiente»', () => {
-  it('sin ficha está apagado, el único botón que destaca es el de capturar y Espacio no copia', async () => {
+  it('sin ficha copia el inicio del rol, pero el único botón que destaca es el de capturar', async () => {
     const bench = new Workbench({ screen: { grab: async () => null } });
     render(<App main={bench.main} dialogs={new PageDialogs()} />);
     const capture = screen.getByRole('button', { name: 'Capturar el juego' });
 
-    expect(within(messages()).getByRole('button', { name: /Copiar siguiente/ }).getAttribute('aria-disabled')).toBe('true');
+    expect(within(messages()).getByRole('button', { name: /Copiar siguiente/ }).getAttribute('aria-disabled')).toBe('false');
     expect([...document.querySelectorAll('.primary')]).toEqual([capture]);
-    expect(space()).toBe(true);
+    expect(space()).toBe(false);
     await settle();
-    expect(bench.clipboard.text).toBeNull();
+    expect(bench.clipboard.text).toBe('/me accede con sus credenciales al ordenador.');
+    expect([...document.querySelectorAll('.primary')]).toEqual([capture]);
 
     // Tampoco destaca «Guardar los dos PDF…» si es para una busca y captura: aún no hay de quién.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Es para una Búsqueda y Captura' }));
+    act(() => {
+      bench.main.isWarrantNeeded = true;
+    });
     await settle();
+    expect(screen.getByRole('button', { name: /Guardar los dos PDF/ })).toBeTruthy();
     expect([...document.querySelectorAll('.primary')]).toEqual([capture]);
   });
 
@@ -322,15 +324,23 @@ describe('«Copiar siguiente»', () => {
     const bench = Workbench.withCapture(new MdcCapture({ gender: '' }));
     render(<App main={bench.main} dialogs={new PageDialogs()} />);
     await act(() => bench.readSampleAsync());
+    const { lines } = bench.main;
     const next = within(messages()).getByRole<HTMLButtonElement>('button', { name: /Copiar siguiente/ });
 
-    expect(screen.getByRole('button', { name: 'Copiar 1' }).getAttribute('aria-disabled')).toBe('true');
+    // Los ocho primeros no llevan nada de la ficha; el noveno dice si es el sujeto o la sujeta.
+    for (const line of lines.slice(0, 8)) {
+      fireEvent.click(next);
+      await settle();
+      expect(bench.clipboard.text).toBe(message(line));
+    }
+
+    expect(screen.getByRole('button', { name: 'Copiar 9' }).getAttribute('aria-disabled')).toBe('true');
     expect(within(messages()).getAllByRole('button').filter((button) => button.classList.contains('primary'))).toEqual([next]);
 
     fireEvent.click(next);
     await settle();
     expect(status().textContent).toBe('Falta el género.');
-    expect(bench.clipboard.text).toBeNull();
+    expect(bench.clipboard.text).toBe(message(lines[7]));
   });
 
   it('mientras se lee otra captura no se copia nada: los mensajes aún son de la ficha anterior', async () => {
@@ -347,7 +357,7 @@ describe('«Copiar siguiente»', () => {
     // Apagados, ninguno destaca.
     expect(buttons.filter((button) => button.classList.contains('primary'))).toEqual([]);
     expect(space()).toBe(false);
-    expect(fireEvent.keyDown(document.body, { key: '1', code: 'Digit1', ctrlKey: true })).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar 1' }));
     await settle();
     expect(bench.clipboard.text).toBeNull();
 
@@ -375,11 +385,13 @@ describe('con un documento abierto', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver informe' }));
 
     paste(document.body, { image: image() });
-    fireEvent.keyDown(document.body, { key: '1', code: 'Digit1', ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: '5', code: 'Digit5', ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: ' ', code: 'Space' });
     await settle();
 
     expect(status().textContent).toBe('Esa imagen no se puede usar como foto. Prueba con un PNG o un JPG.');
     expect(bench.clipboard.text).toBeNull();
+    expect(bench.clipboard.image).toBeNull();
     expect(bench.engine.calls).toBe(0);
   });
 

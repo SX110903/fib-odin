@@ -32,10 +32,10 @@ export interface ReportServices extends DocumentServices {
 type CaseField = Exclude<ReportField, DerivedField | 'agent' | 'requester' | 'requesterDepartment'>;
 
 /**
- * El Informe Técnico TI, con la plantilla de fiscalia-documento. Lo que dice la ficha se rellena
- * solo, quién firma y quién lo pide se recuerdan de una vez para otra, y por cada caso basta con
- * el ticket y el porcentaje. Todo lo demás lleva el valor de la web y se puede cambiar. Antes de
- * generarlo se pide lo que falte, para que nunca salga con huecos.
+ * El Informe Oficial del ERT. Lo que dice la ficha se rellena solo, quién firma y quién lo pide
+ * se recuerdan de una vez para otra, y por cada caso basta con el número de la solicitud. Todo lo
+ * demás lleva el valor de la plantilla y se puede cambiar. Antes de generarlo se pide lo que
+ * falte, para que nunca salga con huecos.
  */
 export class ReportViewModel extends ExportableDocument {
   readonly date = new DerivedText();
@@ -78,7 +78,7 @@ export class ReportViewModel extends ExportableDocument {
   }
 
   get title(): string {
-    return 'Informe Técnico TI';
+    return 'Informe Oficial ERT';
   }
 
   get agent(): string {
@@ -201,7 +201,7 @@ export class ReportViewModel extends ExportableDocument {
   }
 
   suggestedFileName(extension: string): string {
-    return ExportableDocument.fileName(`Informe TI ${this.caption.value}`, extension);
+    return ExportableDocument.fileName(`Informe ERT ${this.caption.value}`, extension);
   }
 
   /**
@@ -317,10 +317,9 @@ export class ReportViewModel extends ExportableDocument {
       }
     };
 
-    addIfEmpty(this.agent, 'el agente resolutor');
-    addIfEmpty(this.ticket, 'el ticket');
-    addIfEmpty(this.match, 'la coincidencia');
-    addIfEmpty(this.id.value, 'el ID');
+    addIfEmpty(this.agent, 'el agente a cargo');
+    addIfEmpty(this.ticket, 'el tipo de solicitud y número');
+    addIfEmpty(this.id.value, 'el HASH');
     return ExportableDocument.enumerate(missing);
   }
 }

@@ -1,7 +1,7 @@
 import type { MissingDataViewModel } from '../viewModels/missingDataViewModel';
 import type { Confirmation } from './confirmation';
 
-/** Un archivo que sale de Tai, con el nombre que se propone. */
+/** Un archivo que sale de ODIN, con el nombre que se propone. */
 export interface SavedFile {
   readonly name: string;
 }
@@ -23,7 +23,7 @@ export interface FileTarget {
 }
 
 /**
- * Lo que los modelos necesitan preguntarle a quien usa Tai. La página lo cumple con sus
+ * Lo que los modelos necesitan preguntarle a quien usa ODIN. La página lo cumple con sus
  * diálogos y las pruebas con respuestas preparadas.
  */
 export interface Dialogs {

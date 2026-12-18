@@ -9,7 +9,7 @@ export class EvidenceSelection extends Observable implements EvidenceList {
   /** Se ha añadido, quitado o cambiado una prueba. */
   readonly edited = new Signal();
 
-  /** El Informe TI que genera Tai con la solicitud. */
+  /** El Informe TI que genera ODIN con la solicitud. */
   readonly recognition = new EvidenceViewModel(WarrantRequest.recognitionKind, true);
 
   readonly kinds: readonly EvidenceKindOption[];

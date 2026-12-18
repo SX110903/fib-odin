@@ -9,7 +9,7 @@ export class OcrUnavailableException extends Error {
 
   constructor(options?: ErrorOptions) {
     super(
-      'No se ha podido cargar el OCR que lleva Tai dentro. Recarga la página y, si sigue pasando, abre un issue con el informe de diagnóstico.',
+      'No se ha podido cargar el OCR que lleva ODIN dentro. Recarga la página y, si sigue pasando, abre un issue con el informe de diagnóstico.',
       options,
     );
   }

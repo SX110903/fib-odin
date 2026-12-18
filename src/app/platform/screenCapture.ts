@@ -7,7 +7,7 @@ export interface ScreenCapture {
   grab(): Promise<Blob | null>;
 }
 
-/** Ha elegido la pantalla entera y solo tiene una: lo que se ve en ella es Tai, no el juego. */
+/** Ha elegido la pantalla entera y solo tiene una: lo que se ve en ella es ODIN, no el juego. */
 export const wholeScreen = 'WholeScreenCapture';
 
 /** La ventana elegida no manda imagen: el juego está minimizado o a pantalla completa. */

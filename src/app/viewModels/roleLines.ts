@@ -3,15 +3,17 @@ import type { ClipboardAccess } from '../platform/clipboard';
 import { Observable, Signal } from './observable';
 import { RoleLineViewModel } from './roleLineViewModel';
 
-/** Los cuatro mensajes del rol y cuáles se han copiado ya de la ficha actual. */
+/** Los mensajes del rol y cuáles se han copiado ya de la ficha actual. */
 export class RoleLines extends Observable {
   /** Se ha copiado un mensaje. */
   readonly lineCopied = new Signal();
+  /** Se ha copiado el último, el único que lleva todos los datos de la ficha. */
+  readonly fichaCopied = new Signal();
   readonly lines: readonly RoleLineViewModel[];
   private copied: ReadonlySet<number> = new Set();
 
   /**
-   * hasFicha dice si hay una ficha de la que copiar: sin ella, ningún mensaje es el siguiente.
+   * hasFicha dice si hay una ficha de la que copiar: sin ella, solo puede ir el siguiente uno que no la use.
    * canCopy, si se puede copiar ahora: mientras se lee otra captura, no.
    */
   constructor(
@@ -41,13 +43,7 @@ export class RoleLines extends Observable {
     this.updateNext();
   }
 
-  /** Con el número del mensaje como texto, de «1» a «4», como llega de Ctrl+1 a Ctrl+4. */
-  copy(number: string): Promise<void> {
-    const n = /^\d+$/.test(number) ? Number(number) : 0;
-    return n >= 1 && n <= this.lines.length ? this.lines[n - 1].copyAsync() : Promise.resolve();
-  }
-
-  /** El primer mensaje que aún no se ha copiado, si está listo. Tras el cuarto, nada. */
+  /** El primer mensaje que aún no se ha copiado, si está listo. Tras el último, nada. */
   async copyNext(): Promise<void> {
     await this.lines.find((line) => line.isNext)?.copyAsync();
   }
@@ -60,6 +56,9 @@ export class RoleLines extends Observable {
   private onCopied(line: RoleLineViewModel): void {
     this.setCopied(new Set([...this.copied, line.number]));
     this.lineCopied.emit();
+    if (line.number === this.lines.length) {
+      this.fichaCopied.emit();
+    }
   }
 
   private setCopied(copied: ReadonlySet<number>): void {
@@ -69,9 +68,11 @@ export class RoleLines extends Observable {
   }
 
   // El protagonista es el primer mensaje que aún no se ha copiado desde la última lectura, esté listo
-  // o no: en el chat van en orden, y si le falta un dato se dice cuál en vez de saltárselo.
+  // o no: en el chat van en orden, y si le falta un dato se dice cuál en vez de saltárselo. Sin ficha,
+  // solo si no la usa: el inicio del rol se puede ir copiando mientras se busca a la persona.
   private updateNext(): void {
-    const next = this.hasFicha() ? this.lines.find((line) => !this.copied.has(line.number)) : undefined;
+    const first = this.lines.find((line) => !this.copied.has(line.number));
+    const next = first && (this.hasFicha() || first.isReady) ? first : undefined;
     for (const line of this.lines) {
       line.isNext = line === next;
     }

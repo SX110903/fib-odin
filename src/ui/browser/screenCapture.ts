@@ -16,8 +16,8 @@ export const displayCapture: ScreenCapture = {
     const controller = Controller ? new Controller() : undefined;
     let stream: MediaStream;
     try {
-      // El selector abre en las ventanas y sin la pestaña de Tai ni las pantallas enteras: con un
-      // solo monitor, la pantalla entera es Tai, que está delante mientras se elige.
+      // El selector abre en las ventanas y sin la pestaña de ODIN ni las pantallas enteras: con un
+      // solo monitor, la pantalla entera es ODIN, que está delante mientras se elige.
       const options = {
         video: { displaySurface: 'window' },
         audio: false,
@@ -35,7 +35,7 @@ export const displayCapture: ScreenCapture = {
       throw error;
     }
 
-    // Chrome pone delante la ventana capturada; Tai se queda delante para enseñar lo leído.
+    // Chrome pone delante la ventana capturada; ODIN se queda delante para enseñar lo leído.
     // Con la pantalla entera no hay nada que cambiar y lo rechaza.
     try {
       controller?.setFocusBehavior('no-focus-change');
@@ -45,7 +45,7 @@ export const displayCapture: ScreenCapture = {
 
     try {
       // Hay navegadores que dejan elegir la pantalla entera igualmente. Con un solo monitor no se lee:
-      // saldría Tai leyéndose a sí mismo como si fuera la ficha.
+      // saldría ODIN leyéndose a sí mismo como si fuera la ficha.
       const surface = stream.getVideoTracks()[0]?.getSettings().displaySurface;
       if (surface === 'monitor' && (screen as ScreenCount).isExtended === false) {
         throw failure(wholeScreen, 'Se ha elegido la pantalla entera y solo hay un monitor.');
@@ -61,7 +61,7 @@ export const displayCapture: ScreenCapture = {
 };
 
 // Una ventana minimizada, o un juego a pantalla completa mientras se está en el navegador, no manda
-// fotogramas y play() no acabaría nunca: la pantalla se quedaría compartida y Tai sin decir nada.
+// fotogramas y play() no acabaría nunca: la pantalla se quedaría compartida y ODIN sin decir nada.
 // Pasado este tiempo se corta y se avisa.
 const firstFrameMs = 5000;
 

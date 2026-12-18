@@ -45,10 +45,10 @@ describe('TiReport', () => {
     expect(TiReport.observations(dario.with({ arrests: null }))).toContain('[?] arrestos');
   });
 
-  it('dates the report in utc', () => {
+  it('dates the report in utc, month first', () => {
     // Las 00:30 del 11 en Madrid siguen siendo el día 10 en UTC.
     const madrid = new Date('2026-12-11T00:30:00+01:00');
 
-    expect(TiReport.date(madrid)).toBe('10/12/2026 23:30 UTC');
+    expect(TiReport.date(madrid)).toBe('12/10/2026');
   });
 });

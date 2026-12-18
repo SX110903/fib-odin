@@ -32,7 +32,7 @@ it('pide la ventana del juego y deja fuera la propia pestaña y las pantallas en
   });
 });
 
-it('con un solo monitor no lee la pantalla entera, que es Tai, y deja de compartirla', async () => {
+it('con un solo monitor no lee la pantalla entera, que es ODIN, y deja de compartirla', async () => {
   const track = share('monitor');
   Object.defineProperty(screen, 'isExtended', { configurable: true, value: false });
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('Nadie debería mirar el vídeo.'));

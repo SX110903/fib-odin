@@ -23,7 +23,6 @@ function complete(bench: Workbench): void {
   bench.report.useFicha(marta);
   bench.report.agent = 'Ana Ruiz [1234]';
   bench.report.ticket = '4821';
-  bench.report.match = '97 %';
 }
 
 describe('ReportViewModel', () => {
@@ -38,8 +37,8 @@ describe('ReportViewModel', () => {
     expect(report.caption.value).toBe('Marta Ibáñez Cano #ZT4R');
     expect(report.observations.value).toBe(TiReport.observations(marta));
     expect(report.date.value).toBe(TiReport.date(new Date()));
-    expect(report.suggestedFileName('png')).toBe('Informe TI Marta Ibáñez Cano #ZT4R.png');
-    expect(report.suggestedFileName('pdf')).toBe('Informe TI Marta Ibáñez Cano #ZT4R.pdf');
+    expect(report.suggestedFileName('png')).toBe('Informe ERT Marta Ibáñez Cano #ZT4R.png');
+    expect(report.suggestedFileName('pdf')).toBe('Informe ERT Marta Ibáñez Cano #ZT4R.pdf');
   });
 
   it('another capture forgets the match of the previous person', () => {
@@ -122,9 +121,9 @@ describe('ReportViewModel', () => {
     await bench.report.copyAsync();
 
     expect(bench.clipboard.image).not.toBeNull();
-    expect(bench.clipboard.imageName).toBe('Informe TI Marta Ibáñez Cano #ZT4R.png');
+    expect(bench.clipboard.imageName).toBe('Informe ERT Marta Ibáñez Cano #ZT4R.png');
     expect(bench.report.feedback).toBe(
-      'Informe copiado, pero le falta el agente resolutor, el ticket y la coincidencia. Pégalo con Ctrl+V.',
+      'Informe copiado, pero le falta el agente a cargo y el tipo de solicitud y número. Pégalo con Ctrl+V.',
     );
     expect(bench.main.statusKind).toBe(StatusKind.Warning);
   });
@@ -148,7 +147,7 @@ describe('ReportViewModel', () => {
     await bench.report.copyAsync();
 
     expect(bench.report.feedback).toBe(
-      'El navegador no ha dejado copiar el informe: lo he descargado en PNG. Le falta el agente resolutor y la coincidencia.',
+      'El navegador no ha dejado copiar el informe: lo he descargado en PNG. Le falta el agente a cargo.',
     );
     expect(bench.main.statusKind).toBe(StatusKind.Warning);
     expect(bench.report.hasPendingEdits).toBe(false);
@@ -161,8 +160,8 @@ describe('ReportViewModel', () => {
     expect(await bench.report.savePngAsync()).toBe(true);
 
     const [file] = bench.dialogs.saved[0];
-    expect(file.name).toBe('Informe TI Marta Ibáñez Cano #ZT4R.png');
-    expect(bench.report.feedback).toBe('PNG guardado: Informe TI Marta Ibáñez Cano #ZT4R.png');
+    expect(file.name).toBe('Informe ERT Marta Ibáñez Cano #ZT4R.png');
+    expect(bench.report.feedback).toBe('PNG guardado: Informe ERT Marta Ibáñez Cano #ZT4R.png');
     expect(CaptureSource.sizeOf(new Uint8Array(await file.blob.arrayBuffer()))).toEqual({ width: 8, height: 8 });
   });
 
@@ -173,7 +172,7 @@ describe('ReportViewModel', () => {
     await bench.report.savePdfAsync();
 
     const [file] = bench.dialogs.saved[0];
-    expect(bench.report.feedback).toBe('PDF guardado: Informe TI Marta Ibáñez Cano #ZT4R.pdf');
+    expect(bench.report.feedback).toBe('PDF guardado: Informe ERT Marta Ibáñez Cano #ZT4R.pdf');
     expect(Buffer.from(await file.blob.arrayBuffer()).toString('latin1', 0, 5)).toBe('%PDF-');
   });
 
@@ -184,7 +183,7 @@ describe('ReportViewModel', () => {
 
     await bench.report.savePdfAsync();
 
-    expect(bench.report.feedback).toBe('PDF guardado, pero le falta el ticket y la coincidencia.');
+    expect(bench.report.feedback).toBe('PDF guardado, pero le falta el tipo de solicitud y número.');
     expect(bench.main.statusKind).toBe(StatusKind.Warning);
   });
 
@@ -304,7 +303,7 @@ describe('ReportViewModel', () => {
     expect(bench.clipboard.image).toBeNull();
     expect(bench.dialogs.asked).toHaveLength(1);
     const [asked] = bench.dialogs.asked;
-    expect(filling.labels(asked)).toEqual(['Agente resolutor', 'Solicitante', 'Ticket', 'Coincidencia (%)']);
+    expect(filling.labels(asked)).toEqual(['Agente a cargo', 'Solicitante', 'Tipo de solicitud y N°']);
     expect(asked.accept).toBe('Generar el informe');
     expect(bench.report.feedback).toBe('El informe se generará cuando tenga todos los datos.');
     expect(bench.main.statusKind).toBe(StatusKind.Info);
@@ -316,9 +315,8 @@ describe('ReportViewModel', () => {
     bench.report.agent = 'Ana Ruiz [1234]';
     bench.report.requester = 'Luis Vega';
     bench.dialogs.fill = (missing) => {
-      expect(filling.labels(missing)).toEqual(['Ticket', 'Coincidencia (%)']);
-      filling.text(missing, 'Ticket').value = ' 4821 ';
-      filling.text(missing, 'Coincidencia (%)').value = '97';
+      expect(filling.labels(missing)).toEqual(['Tipo de solicitud y N°']);
+      filling.text(missing, 'Tipo de solicitud y N°').value = ' 4821 ';
       return true;
     };
 
@@ -326,18 +324,17 @@ describe('ReportViewModel', () => {
 
     expect(bench.clipboard.image).not.toBeNull();
     expect(bench.report.ticket).toBe('4821');
-    expect(bench.report.match).toBe('97');
     expect(bench.report.feedback).toBe('Informe copiado como imagen. Pégalo con Ctrl+V donde lo entregues.');
   });
 
-  it('dates the report with the time it is generated', async () => {
+  it('dates the report with the day it is generated', async () => {
     const bench = Workbench.withCapture();
     bench.report.useFicha(marta);
 
     await bench.report.copyAsync();
 
-    expect(bench.report.date.value).toMatch(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2} UTC$/);
-    expect(bench.report.date.value.slice(0, 10)).toBe(TiReport.date(new Date()).slice(0, 10));
+    expect(bench.report.date.value).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    expect(bench.report.date.value).toBe(TiReport.date(new Date()));
   });
 
   it('hides the photo when the ficha does not load it', async () => {

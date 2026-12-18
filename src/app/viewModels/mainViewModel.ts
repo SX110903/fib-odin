@@ -11,6 +11,7 @@ import type { ClipboardAccess } from '../platform/clipboard';
 import type { SettingsSession } from '../settings/settingsSession';
 import { CaptureInput, type FichaCapture, type InputServices } from './captureInput';
 import { DelegateCommand } from './delegateCommand';
+import type { EditableField } from './editableField';
 import { type ExportableDocument, messageOf } from './exportableDocument';
 import { Female, FichaForm, Male } from './fichaForm';
 import { MissingData } from './missingData';
@@ -64,8 +65,6 @@ export class MainViewModel extends Observable {
   readonly warrant: WarrantRequestViewModel;
   readonly lines: readonly RoleLineViewModel[];
   readonly pasteCommand: DelegateCommand<Blob | null>;
-  /** Con el número del mensaje, de «1» a «4»: Ctrl+1 a Ctrl+4. */
-  readonly copyLineCommand = new DelegateCommand<string>((number) => this.roles.copy(number));
   readonly dismissWelcomeCommand = new DelegateCommand(() => this.dismissWelcome());
   readonly saveBothCommand = new DelegateCommand(() => this.saveBothAsync());
   readonly newDocumentCommand = new DelegateCommand(() => this.startOverAsync(), () => this.canStartOver);
@@ -86,7 +85,10 @@ export class MainViewModel extends Observable {
     fichasRead: 0,
   };
   private filling = false;
-  private fieldsTyped = false;
+  // Los campos corregidos a mano que aún no han salido en un mensaje o un documento.
+  private readonly typed = new Set<EditableField>();
+  // Si ya se ha leído una ficha desde el último «Nuevo documento»: la siguiente es otra persona.
+  private fichaRead = false;
 
   constructor(private readonly services: MainServices) {
     super();
@@ -176,14 +178,14 @@ export class MainViewModel extends Observable {
   }
 
   set program(value: string) {
-    this.changeTemplate(new RoleTemplate(value, this.template.scope));
+    this.changeTemplate(new RoleTemplate(value, this.template.user));
   }
 
-  get scope(): string {
-    return this.template.scope;
+  get user(): string {
+    return this.template.user;
   }
 
-  set scope(value: string) {
+  set user(value: string) {
     this.changeTemplate(new RoleTemplate(this.template.program, value));
   }
 
@@ -301,11 +303,12 @@ export class MainViewModel extends Observable {
   }
 
   /**
-   * Lo escrito a mano que todavía no ha salido de Tai en un mensaje, una copia o un archivo. Con
+   * Lo escrito a mano que todavía no ha salido de ODIN en un mensaje, una copia o un archivo. Con
    * ello, «Nuevo documento» pregunta antes de tirarlo, y el navegador antes de cerrar la pestaña.
    */
   get hasPendingWork(): boolean {
-    return this.fieldsTyped || this.report.hasPendingEdits || this.warrant.hasPendingEdits;
+    // Lo escrito y borrado luego no es trabajo: sin nada en la ficha, no hay corrección que perder.
+    return (this.typed.size > 0 && this.hasFicha) || this.report.hasPendingEdits || this.warrant.hasPendingEdits;
   }
 
   // Ha salido lo que se quería: el informe y, si es para una busca y captura, también la solicitud.
@@ -315,12 +318,20 @@ export class MainViewModel extends Observable {
 
   // Hay ficha en cuanto hay algún dato, leído o escrito a mano. Una captura en la que no se encuentra
   // ninguna no cuenta: no hay mensaje que copiar ni documento que hacer, y toca traer otra.
-  private get hasFicha(): boolean {
+  get hasFicha(): boolean {
     return this.form.fields.some((field) => field.value.length > 0);
   }
 
   private get canStartOver(): boolean {
-    return this.hasPreview || this.hasFicha || this.isWarrantNeeded || this.photoMissing || this.wentOut.size > 0 || this.hasPendingWork;
+    return (
+      this.hasPreview ||
+      this.hasFicha ||
+      this.isWarrantNeeded ||
+      this.photoMissing ||
+      this.wentOut.size > 0 ||
+      this.copiedLines.size > 0 ||
+      this.hasPendingWork
+    );
   }
 
   loadFileAsync(file: File): Promise<void> {
@@ -382,7 +393,7 @@ export class MainViewModel extends Observable {
   }
 
   /**
-   * «Nuevo documento»: deja Tai como recién abierto para el caso siguiente. Lo que se recuerda
+   * «Nuevo documento»: deja ODIN como recién abierto para el caso siguiente. Lo que se recuerda
    * de una vez para otra (quién firma, quién pide, el fiscal, la plantilla) se queda.
    */
   async startOverAsync(): Promise<void> {
@@ -403,7 +414,8 @@ export class MainViewModel extends Observable {
     this.isWarrantNeeded = false;
     this.report.clear();
     this.warrant.clear();
-    this.fieldsTyped = false;
+    this.typed.clear();
+    this.fichaRead = false;
     this.wentOut.clear();
     this.regenerate();
     this.showStatus(this.welcome, StatusKind.Info);
@@ -468,8 +480,9 @@ export class MainViewModel extends Observable {
       }
     });
     this.roles.subscribe((property) => this.notify(property));
-    this.roles.lineCopied.add(() => {
-      this.fieldsTyped = false;
+    this.roles.lineCopied.add(() => this.onWorkChanged());
+    this.roles.fichaCopied.add(() => {
+      this.typed.clear();
       this.onWorkChanged();
     });
     this.report.subscribe((property) => property === 'needsAgent' && this.notify('showWelcome'));
@@ -481,7 +494,7 @@ export class MainViewModel extends Observable {
     }
 
     for (const [key, field] of this.form.byField) {
-      field.edited.add(() => this.onFieldEdited());
+      field.edited.add(() => this.onFieldEdited(field));
       this.relay(field, key);
     }
 
@@ -492,11 +505,13 @@ export class MainViewModel extends Observable {
   }
 
   private onRead({ reading, area, ficha, elapsedMs }: FichaCapture): void {
+    // Lo copiado antes de la primera ficha es el inicio del rol de esta: se sigue por donde iba.
+    const replaces = this.fichaRead;
     this.report.useCapture(ficha, reading.photo);
     this.warrant.useCapture();
 
     // Otra ficha es otra persona: lo corregido a mano y lo que ya había salido eran de la anterior.
-    this.fieldsTyped = false;
+    this.typed.clear();
     this.wentOut.clear();
     let reviews = 0;
     this.filling = true;
@@ -507,7 +522,13 @@ export class MainViewModel extends Observable {
       this.filling = false;
     }
 
-    this.roles.forget();
+    if (replaces) {
+      this.roles.forget();
+    }
+
+    // Si no había ficha en la captura, lo que se copie ahora es para la que se lea después.
+    this.fichaRead = reading.missingFields.length !== FichaFields.all.length;
+
     this.regenerate();
     this.onWorkChanged();
 
@@ -550,10 +571,10 @@ export class MainViewModel extends Observable {
 
     const saved = this.services.settings.update((current) => current.with({ template }));
     this.notify('program');
-    this.notify('scope');
+    this.notify('user');
     this.regenerate();
     if (!saved) {
-      this.showStatus('No he podido guardar la plantilla; se usará hasta que cierres Tai.', StatusKind.Warning);
+      this.showStatus('No he podido guardar la plantilla; se usará hasta que cierres ODIN.', StatusKind.Warning);
     }
   }
 
@@ -568,10 +589,10 @@ export class MainViewModel extends Observable {
     this.report.useCase(this.isWarrantNeeded ? this.warrant.caseNumber : '');
   }
 
-  private onFieldEdited(): void {
+  private onFieldEdited(field: EditableField): void {
     // Un dato corregido a mano cambia los mensajes y los documentos: lo que hubiera salido ya no vale.
     if (!this.filling) {
-      this.fieldsTyped = true;
+      this.typed.add(field);
       this.wentOut.clear();
     }
 
@@ -581,8 +602,9 @@ export class MainViewModel extends Observable {
 
   private onDocumentWentOut(document: ExportableDocument): void {
     this.wentOut.add(document);
-    // Lo corregido en la ficha ha salido con el documento.
-    this.fieldsTyped = false;
+    // Los documentos llevan el nombre y el código de la ficha; el resto solo sale en el último mensaje.
+    this.typed.delete(this.form.name);
+    this.typed.delete(this.form.code);
     this.onWorkChanged();
   }
 

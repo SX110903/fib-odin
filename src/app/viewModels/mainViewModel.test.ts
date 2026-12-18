@@ -7,7 +7,6 @@ import { RoleTemplate } from '../../core/roles/roleTemplate';
 import { filling, pngOf, sampleCapture, Workbench } from '../testing/workbench';
 import { MissingDataViewModel } from './missingDataViewModel';
 import { StatusKind } from './statusKind';
-import type { TextDatum } from './textDatum';
 
 const sampleLines = (capture = new MdcCapture()) => new RoleGenerator().generate(FichaReader.read(capture.toPage()).ficha);
 
@@ -40,12 +39,12 @@ describe('MainViewModel', () => {
     expect(bench.main.status).toMatch(/^Leída en \d+,\d s\. /);
   });
 
-  it('writes the four messages for the ficha read', async () => {
+  it('writes the ten messages for the ficha read', async () => {
     const bench = Workbench.withCapture();
     await bench.readSampleAsync();
 
     expect(bench.main.lines.map((l) => l.text)).toEqual(sampleLines().map((l) => l.text));
-    expect(bench.main.lines.map((l) => l.command)).toEqual(['/me', '/do', '/me', '/do']);
+    expect(bench.main.lines.map((l) => l.command)).toEqual(['/me', '/do', '/me', '/do', '/me', '/me', '/do', '/me', '/do', '/do']);
     expect(bench.main.lines.every((line) => line.isReady)).toBe(true);
   });
 
@@ -108,15 +107,6 @@ describe('MainViewModel', () => {
     expect([...main.copiedLines]).toEqual([1]);
   });
 
-  it('the shortcut copies by number', async () => {
-    const bench = Workbench.withCapture();
-    await bench.readSampleAsync();
-
-    await bench.main.copyLineCommand.execute('4');
-
-    expect(bench.clipboard.text).toMatch(/^\/do La Ficha Gubernamental mostraría/);
-  });
-
   it('a busy clipboard is reported, not thrown', async () => {
     const bench = Workbench.withCapture();
     await bench.readSampleAsync();
@@ -134,11 +124,14 @@ describe('MainViewModel', () => {
   it('messages wait for the fields they need', () => {
     const main = Workbench.withCapture().main;
 
-    expect(main.lines[0].isReady).toBe(false);
-    expect(main.lines[0].missingHint).toMatch(/^Faltan? /);
-    expect(main.lines[1].isReady).toBe(true);
-    expect(main.lines[1].missingHint).toBeNull();
-    expect(main.lines[0].copyCommand.canExecute()).toBe(false);
+    expect(main.lines.slice(0, 8).every((line) => line.isReady)).toBe(true);
+    expect(main.lines[0].missingHint).toBeNull();
+    expect(main.lines[0].copyCommand.canExecute()).toBe(true);
+    expect(main.lines[8].isReady).toBe(false);
+    expect(main.lines[8].missingHint).toBe('Falta el género.');
+    expect(main.lines[9].isReady).toBe(false);
+    expect(main.lines[9].missingHint).toMatch(/^Faltan /);
+    expect(main.lines[9].copyCommand.canExecute()).toBe(false);
   });
 
   it('without an engine the error shows in the status and nothing crashes', async () => {
@@ -186,7 +179,7 @@ describe('MainViewModel', () => {
     expect(bench.engine.calls).toBe(0);
   });
 
-  it('reports a capture without a ficha, and the next step is another capture, not copying', async () => {
+  it('reports a capture without a ficha, and the next step is another capture, though the start of the role can be copied', async () => {
     const bench = Workbench.withCapture(
       new MdcCapture({
         name: '',
@@ -216,12 +209,13 @@ describe('MainViewModel', () => {
     expect(main.status).toMatch(/^No encuentro una Ficha Gubernamental/);
     expect(main.pasteIsPrimary).toBe(true);
     expect(main.reportIsPrimary).toBe(false);
-    expect(main.lines.some((line) => line.isNext)).toBe(false);
+    expect(main.hasFicha).toBe(false);
 
-    // «Copiar siguiente» no cambia el aviso por lo que les falta a los mensajes.
+    // Los ocho primeros no usan la ficha: se pueden copiar, pero lo que destaca sigue siendo traer otra.
+    expect(main.lines.findIndex((line) => line.isNext)).toBe(0);
     await main.copyNext();
-    expect(bench.clipboard.text).toBeNull();
-    expect(main.status).toMatch(/^No encuentro una Ficha Gubernamental/);
+    expect(bench.clipboard.text).toBe('/me accede con sus credenciales al ordenador.');
+    expect(main.pasteIsPrimary).toBe(true);
   });
 
   it('the welcome card asks for the agent once', () => {
@@ -248,11 +242,12 @@ describe('MainViewModel', () => {
     const bench = Workbench.withCapture();
 
     bench.main.program = 'CaraMatch';
-    bench.main.scope = 'nacional';
+    bench.main.user = 'B.K210';
 
-    expect(bench.main.lines[1].text).toContain('CaraMatch comenzaría a comparar');
-    expect(bench.main.lines[1].text).toContain('a nivel nacional');
-    expect(bench.store.load().template).toEqual(new RoleTemplate('CaraMatch', 'nacional'));
+    expect(bench.main.lines[1].text).toContain('"S.O. CaraMatch Usuario: B.K210 Contraseña: **"');
+    expect(bench.main.lines[5].text).toContain('Abre la aplicación CaraMatch');
+    expect(bench.main.lines[8].text).toMatch(/^CaraMatch realizaría una búsqueda/);
+    expect(bench.store.load().template).toEqual(new RoleTemplate('CaraMatch', 'B.K210'));
   });
 
   it('the primary button is capture first and copy after', async () => {
@@ -302,14 +297,13 @@ describe('MainViewModel', () => {
     await bench.readSampleAsync();
     bench.report.agent = 'Ana Ruiz [1234]';
     bench.report.requester = 'Luis Vega';
-    bench.report.ticket = '4821';
-    bench.report.match = '97';
+    bench.report.ticket = 'RF- 4821';
     await bench.report.savePngAsync();
     expect(bench.main.status).toContain('Iker Soto #KQRT');
 
     await bench.main.copyProblemReportAsync();
 
-    expect(bench.clipboard.text).toContain('Último estado: PNG guardado: Informe TI');
+    expect(bench.clipboard.text).toContain('Último estado: PNG guardado: Informe ERT');
     expect(bench.clipboard.text).not.toContain('Iker');
     expect(bench.clipboard.text).not.toContain('KQRT');
   });
@@ -334,43 +328,23 @@ describe('MainViewModel', () => {
     expect(bench.main.status).toContain('Informar de un problema');
   });
 
-  it('lists what the report is missing in the order it is asked', async () => {
+  it('lists what the report is missing in the order it is asked, and only what the report shows', async () => {
     const bench = Workbench.withCapture(new MdcCapture({ gender: '', arrests: null }));
     const beforeReading = bench.main.missingReportData();
-    expect(beforeReading.map((datum) => datum.label)).toEqual([
-      'Agente resolutor',
-      'Solicitante',
-      'Ticket',
-      'Coincidencia (%)',
-      'Nombre',
-      'Código',
-      'Género',
-      'Edad',
-      'Raza',
-      'Residencia',
-      'ByC activos',
-      'BOLO',
-      'Arrestos',
-    ]);
-    const gender = beforeReading.find((datum) => datum.label === 'Género') as TextDatum;
-    expect(gender.choices).toEqual(['Masculino', 'Femenino']);
+    expect(beforeReading.map((datum) => datum.label)).toEqual(['Agente a cargo', 'Solicitante', 'Tipo de solicitud y N°', 'Nombre', 'Código']);
 
     bench.report.agent = 'Ana Ruiz [1234]';
-    bench.report.ticket = '4821';
-    bench.report.match = '97';
+    bench.report.ticket = 'RF- 4821';
     await bench.readSampleAsync();
 
+    // El género y los arrestos no se leyeron, pero el informe no los enseña: no se preguntan.
     const afterReading = MissingDataViewModel.forReport(bench.main.missingReportData());
-    expect(filling.labels(afterReading)).toEqual(['Solicitante', 'Género', 'Arrestos']);
+    expect(filling.labels(afterReading)).toEqual(['Solicitante']);
     filling.text(afterReading, 'Solicitante').value = 'Luis Vega';
-    filling.text(afterReading, 'Género').value = 'Femenino';
-    filling.text(afterReading, 'Arrestos').value = '3';
     afterReading.apply();
 
     expect(bench.main.missingReportData()).toEqual([]);
-    expect(bench.main.isFemale).toBe(true);
     expect(bench.store.load().requester).toBe('Luis Vega');
-    expect(bench.report.observations.value).toContain('femenino');
-    expect(bench.report.observations.value).toContain('3 arrestos');
+    expect(bench.main.isFemale || bench.main.isMale).toBe(false);
   });
 });

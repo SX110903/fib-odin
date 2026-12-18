@@ -17,7 +17,7 @@ afterEach(() => {
 function report(changes: Partial<ReportSheetData> = {}): ReportSheetData {
   return {
     ticket: '',
-    date: '17/12/2026 01:00 UTC',
+    date: '12/17/2026',
     agent: '',
     resolverDepartment: 'Unidad de Tecnología e Innovación (TI)',
     requester: '',
@@ -55,7 +55,7 @@ describe('ReportSheet', () => {
   });
 
   // Las de CaptureSource, como en escritorio; un .webp puede llegar sin tipo y vale su nombre.
-  it('takes only the images Tai reads, by type or by name', () => {
+  it('takes only the images ODIN reads, by type or by name', () => {
     const onPhoto = vi.fn();
     const page = render(<ReportSheet data={report()} editable onPhoto={onPhoto} />).container.firstElementChild!;
 
@@ -70,7 +70,7 @@ describe('ReportSheet', () => {
   it('takes a pasted image as the photo unless text comes with it into a field', () => {
     const onPhoto = vi.fn();
     render(<ReportSheet data={report()} editable onPhoto={onPhoto} />);
-    const ticket = screen.getByRole('textbox', { name: /^TICKET:/ });
+    const ticket = screen.getByRole('textbox', { name: /^TIPO DE SOLICITUD Y N°/ });
 
     fireEvent.paste(ticket, { clipboardData: { files: [face], types: ['text/plain', 'Files'] } });
     expect(onPhoto).not.toHaveBeenCalled();
@@ -101,8 +101,8 @@ describe('ReportSheet', () => {
     expect(screen.queryByText('Pendiente de firma')).not.toBeNull();
     cleanup();
 
-    render(<ReportSheet data={report({ agent: 'Dario Fuentes [TI-07]', needsAgent: false })} />);
+    render(<ReportSheet data={report({ agent: 'Dario Fuentes', needsAgent: false })} />);
     expect(screen.queryByText('Pendiente de firma')).toBeNull();
-    expect(screen.getAllByText('Dario Fuentes [TI-07]')).toHaveLength(3);
+    expect(screen.getAllByText('Dario Fuentes')).toHaveLength(3);
   });
 });

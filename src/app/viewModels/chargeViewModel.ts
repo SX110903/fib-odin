@@ -4,7 +4,7 @@ import { Observable } from './observable';
 
 /**
  * Un delito de la solicitud. Sale del Código Penal o se escribe a mano, y en los dos casos se
- * puede retocar: el código cambia sin aviso y la tabla que lleva Tai puede quedarse atrás.
+ * puede retocar: el código cambia sin aviso y la tabla que lleva ODIN puede quedarse atrás.
  */
 export class ChargeViewModel extends Observable {
   /** Las gravedades del Código Penal, por si hay que elegir una a mano. */

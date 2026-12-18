@@ -139,7 +139,7 @@ function EvidenceRow({ item, onRemove }: { item: EvidenceViewModel; onRemove: ()
     <div className="row evidence" role="group" aria-label={item.heading}>
       <div className="evidence-head">
         <span className="evidence-title">{item.heading}</span>
-        {item.isRecognition && <span className="hint">La genera Tai y va siempre la primera</span>}
+        {item.isRecognition && <span className="hint">La genera ODIN y va siempre la primera</span>}
         {item.canRemove && (
           <button type="button" className="button subtle only-icon" aria-label="Quitar esta prueba" title="Quitar esta prueba" onClick={onRemove}>
             <Icon name="close" size={12} />

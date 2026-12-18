@@ -49,7 +49,7 @@ export class FakeClipboard implements ClipboardAccess {
 }
 
 /**
- * Hace de quien usa Tai ante sus diálogos: apunta lo que se le pregunta y responde lo que la
+ * Hace de quien usa ODIN ante sus diálogos: apunta lo que se le pregunta y responde lo que la
  * prueba haya preparado. De entrada lo acepta todo sin rellenar nada y guarda lo que le den.
  */
 export class FakeDialogs implements Dialogs {
@@ -91,7 +91,7 @@ export class FakeDialogs implements Dialogs {
   }
 }
 
-/** Para rellenar en una prueba lo que pide la ventana de datos, como lo haría quien usa Tai. */
+/** Para rellenar en una prueba lo que pide la ventana de datos, como lo haría quien usa ODIN. */
 export const filling = {
   text: (missing: MissingDataViewModel, label: string): TextDatum =>
     missing.data.find((datum): datum is TextDatum => datum instanceof TextDatum && datum.label === label)!,

@@ -19,7 +19,7 @@ interface Entry {
   readonly words: readonly string[];
 }
 
-/** El Código Penal de San Andreas que va dentro de Tai, para elegir los delitos de una solicitud. */
+/** El Código Penal de San Andreas que va dentro de ODIN, para elegir los delitos de una solicitud. */
 export class PenalCode {
   /** El día en que se copió de la hoja pública del servidor. El código cambia sin aviso. */
   static readonly consultedOn = '17/12/2026';
@@ -63,7 +63,7 @@ export class PenalCode {
   }
 }
 
-// La tabla se lee la primera vez que se busca un delito, no al abrir Tai.
+// La tabla se lee la primera vez que se busca un delito, no al abrir ODIN.
 let loaded: readonly Entry[] | null = null;
 
 function entries(): readonly Entry[] {

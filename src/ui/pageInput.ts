@@ -27,25 +27,22 @@ export function isInteractive(target: EventTarget | null): boolean {
 }
 
 /**
- * El atajo de una tecla, o null si la tecla no es de Tai y hace lo de siempre. clicked es el
+ * El atajo de una tecla, o null si la tecla no es de ODIN y hace lo de siempre. clicked es el
  * control que ha recibido el foco con un clic, si lo hay.
  */
 export function shortcutFor(event: KeyboardEvent, main: MainViewModel, clicked: EventTarget | null): (() => Promise<void>) | null {
   const onlyCtrl = event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey;
-  // Las cifras de arriba cuentan por la tecla: en AZERTY, Ctrl+1 escribe «&». Las del teclado
-  // numérico, solo con Bloq Num: sin él son flechas, Inicio o Fin, y en un campo mueven el cursor.
-  const [, row, digit] = /^(Digit|Numpad)([1-6])$/.exec(event.code) ?? [];
+  // Ctrl+5 copia el informe. La cifra de arriba cuenta por la tecla: en AZERTY, Ctrl+5 escribe «(».
+  // La del teclado numérico, solo con Bloq Num: sin él es otra tecla, y en un campo mueve el cursor.
+  // Los mensajes van con Espacio, uno tras otro: son diez y no caben en las cifras.
+  const [, row, digit] = /^(Digit|Numpad)(5)$/.exec(event.code) ?? [];
   if (onlyCtrl && digit !== undefined && (row === 'Digit' || event.key === digit)) {
     // Mantenida, la tecla se repite: con la primera basta.
     if (event.repeat) {
       return async () => {};
     }
 
-    return digit === '5'
-      ? () => main.report.copyCommand.execute()
-      : digit === '6'
-        ? () => main.copyWarrantAsync()
-        : () => main.copyLineCommand.execute(digit);
+    return () => main.report.copyCommand.execute();
   }
 
   // Ctrl+S guarda el PDF que toca en vez de la página entera, que es lo que haría el navegador.
@@ -55,7 +52,7 @@ export function shortcutFor(event: KeyboardEvent, main: MainViewModel, clicked: 
 
   const plain = !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey;
   if (plain && event.key === ' ' && !keepsSpace(event.target, clicked)) {
-    // Sobre el control del clic es de Tai aunque no quede nada que copiar: si no, el navegador lo
+    // Sobre el control del clic es de ODIN aunque no quede nada que copiar: si no, el navegador lo
     // volvería a pulsar. Mantenida copia uno solo, y las repeticiones tampoco llegan al control,
     // que se pulsaría al soltarla.
     if (isInteractive(event.target) || main.lines.some((line) => line.isNext)) {

@@ -1,5 +1,5 @@
 /*
-  Las hojas de los documentos, con las medidas de Hoja.axaml, ReportPage.axaml y WarrantPage.axaml.
+  Las hojas de los documentos: el informe del ERT con las medidas de su plantilla, y la solicitud como WarrantPage.axaml.
   Los colores van escritos aquí y la hoja no hereda nada de la página: con el tema oscuro sale igual.
 */
 
@@ -54,12 +54,6 @@
   outline: none;
 }
 
-.informe {
-  border: 1px solid var(--filete-tenue);
-  padding: 40px;
-  font-family: Inter, 'Segoe UI', Cantarell, Ubuntu, 'Noto Sans', 'DejaVu Sans', sans-serif;
-}
-
 /* Los márgenes con los que imprime la web: 15 mm a los lados y 12 mm arriba y abajo. */
 .solicitud {
   padding: 45.35px 56.69px;
@@ -75,12 +69,10 @@
 .solicitud .condado { letter-spacing: 0.35px; line-height: 20px; }
 
 .titulo { color: var(--granate); font-size: 18px; font-weight: bold; text-align: center; }
-.informe .titulo { margin: 40px 0 16px; }
 .solicitud .titulo { margin: 16px 0 40px; letter-spacing: 0.9px; line-height: 28px; }
 
 .barra { background: var(--granate); padding: 8px 16px; color: #fff; font-size: 14px; font-weight: bold; }
 .barra ~ .barra { margin-top: 16px; }
-.informe .barra { text-align: center; }
 .barra small { display: block; color: #ffffffe6; font-size: 10px; font-weight: normal; }
 .solicitud .barra { letter-spacing: 0.35px; line-height: 20px; }
 .etiqueta { color: var(--granate); font-size: 11px; font-weight: bold; }
@@ -152,70 +144,70 @@
 .solicitud .cargo { letter-spacing: 1.1px; line-height: 17px; }
 .solicitud .firmante { line-height: 16px; }
 
-/* Informe TI */
-.rejilla { border-top: 1px solid var(--filete); border-left: 1px solid var(--filete); }
-.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.campo {
-  display: flex;
-  align-items: flex-start;
-  border-right: 1px solid var(--filete);
-  border-bottom: 1px solid var(--filete);
-  background: var(--crema);
-  padding: 6px 12px;
+/* Informe oficial del ERT, con las medidas de su plantilla en A4 */
+.ert {
+  min-height: 1123px;
+  font-family: Inter, 'Segoe UI', Cantarell, Ubuntu, 'Noto Sans', 'DejaVu Sans', sans-serif;
 }
-.campo.ancho { grid-column: 1 / -1; }
-.campo > .etiqueta { flex: none; margin: 3px 8px 0 0; }
-.campo > .valor { flex: 1; min-width: 0; }
-.codigo { font-family: Consolas, 'Cascadia Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace; }
-.resultado {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  border-top: 1px solid var(--filete);
-  border-bottom: 1px solid var(--filete);
-  background: #d4af3740;
-  padding: 6px 16px;
-}
-.resultado > :first-child { margin: 1px 8px 0 0; color: var(--granate); font-size: 12px; font-weight: bold; }
-.enlace { min-width: 40px; max-width: 480px; font-size: 12px; }
-.foto { display: grid; border: 1px solid var(--filete); background: var(--crema); padding: 12px; }
-.marco-foto { display: block; width: fit-content; max-width: 100%; margin: 0 auto; border: 2px solid var(--granate-marco); background: #000; }
-/* Hasta que la foto carga y se ajusta al marco, el alto ya es el bueno salvo en las apaisadas. */
-.marco-foto img { display: block; width: auto; max-width: 100%; height: 288px; object-fit: contain; }
-.pie { margin-top: 8px; color: var(--granate-texto); font-size: 11px; text-align: center; }
-.sin-foto { place-self: center; color: var(--granate-pista); font-size: 12px; text-align: center; }
-.notas {
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--filete);
-  border-bottom: 1px solid var(--filete);
-  background: var(--crema);
-  padding: 8px 12px;
-}
-.notas > .etiqueta { margin-bottom: 4px; }
-.observaciones { min-height: 60px; }
-.adicionales { margin-top: 4px; }
-.vacia:not(:focus-within) { display: none; }
-.confidencial { margin-top: 24px; border-top: 2px solid var(--granate); padding-top: 16px; }
-.confidencial p {
-  max-width: 672px;
-  margin: 0 auto;
-  color: var(--granate-texto);
-  font-size: 10px;
-  font-style: italic;
-  line-height: 16px;
-  text-align: center;
-}
-.confidencial div {
+.ert .valor { color: inherit; font-size: inherit; }
+.ert .valor > .pista { color: #9a9a9a; }
+.ert .valor > textarea { caret-color: #000; }
+.ert .valor:has(> textarea):hover { background: #bf900014; }
+.ert .valor:focus-within { background: #bf900026; }
+.ert .valor ::selection { background: #bf9000; color: #fff; }
+.cabecera-ert { display: flex; align-items: center; justify-content: space-between; height: 160px; margin: 15px 38px 0 40px; }
+.cabecera-ert img { display: block; }
+.titulos { font-size: 20px; font-weight: 600; line-height: 34px; text-align: center; }
+.titulos .oficial { font-size: 16px; line-height: 28px; }
+.ert hr { margin: 9px 101px 0 100px; border: 0; border-top: 1px solid #888; }
+.tabla-ert { margin: 9px 97px 0 96px; }
+.fila-ert { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 43px; }
+.etiqueta-ert {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 8px;
-  color: var(--granate-medio);
-  font-size: 9px;
-  font-weight: bold;
+  border-bottom: 2px solid #fff;
+  background: #434343;
+  padding: 4px 8px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
 }
-.confidencial .rombo { width: 4px; height: 4px; margin: 0 8px; background: var(--dorado); }
+.celda-ert { display: flex; align-items: center; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 8px; font-size: 16px; }
+.fila-ert:first-child .celda-ert { border-top: 1px solid #000; }
+.celda-ert > .valor { flex: 1; text-align: center; }
+.elementos { margin-top: 2px; font-size: 17px; font-weight: 600; text-align: center; text-decoration: underline; }
+.recursos { margin: 4px 40px 0; font-size: 14px; text-align: center; }
+.barra-ert { display: flex; align-items: center; justify-content: center; min-height: 42px; background: #000; color: #fff; font-size: 16px; }
+.recursos + .barra-ert { margin: 30px 97px 0 96px; }
+.resultado-ert { display: grid; grid-template-columns: 255px minmax(0, 1fr); min-height: 172px; margin: 12px 97px 0 96px; border: 1px solid #000; }
+.foto-ert { display: grid; place-items: center; border-right: 1px solid #000; padding: 9px; }
+.marco-foto { display: block; max-width: 100%; }
+/* Hasta que la foto carga y se ajusta al marco, el alto ya es el bueno salvo en las apaisadas. */
+.marco-foto img { display: block; width: auto; max-width: 100%; height: 150px; object-fit: contain; }
+.sin-foto { color: #9a9a9a; font-size: 12px; text-align: center; }
+.identidad { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 12px; font-size: 17px; }
+.identidad > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px; }
+.identidad .valor { padding: 0; font-size: 16px; }
+/* Sin apellido, su pista no ocupa sitio en la imagen: el nombre queda centrado. */
+.ert:not(.editable) .identidad .pista { display: none; }
+.dorado { color: #bf9000; }
+.firmas-ert { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 35px 97px 0 96px; border: 1px solid #000; }
+.firmas-ert > .barra-ert { min-height: 41px; font-size: 17px; }
+.firmas-ert > div:not(.barra-ert) { display: flex; align-items: center; justify-content: center; height: 119px; }
+.firmas-ert > div:nth-child(3) { border-right: 1px solid #000; }
+.ert .firma { width: 280px; }
+.ert .firma-nombre { height: 100px; }
+.ert .rubrica { color: #000; }
+.ert .sin-firma { color: #9a9a9a; }
+.ert .firma-linea,
+.ert .cargo,
+.ert .firmante { display: none; }
+.agencia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 31px 97px 0 96px; font-size: 17px; }
+.agencia > :last-child { text-align: center; }
+.confidencial-ert { margin: auto 35px 0 40px; padding-top: 24px; color: #002768; font-size: 12px; line-height: 17px; text-align: center; }
+.pie-ert { display: block; margin: 12px auto 11px; }
 
 /* Solicitud de orden de busca y captura */
 .fundamento + .barra { margin-top: 24px; }

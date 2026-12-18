@@ -80,7 +80,7 @@ export function ChargeSearch({ charges }: { charges: ChargeSelection }) {
 
       {charges.nothingFound && (
         <div className="nothing-found">
-          <p className="hint">No lo encuentro en el Código Penal que lleva Tai. Si el artículo es nuevo, añádelo a mano.</p>
+          <p className="hint">No lo encuentro en el Código Penal que lleva ODIN. Si el artículo es nuevo, añádelo a mano.</p>
           <button type="button" className="button subtle" onClick={() => void charges.addByHandCommand.execute()}>
             <Icon name="plus" size={13} />
             Añadir a mano
@@ -91,7 +91,7 @@ export function ChargeSearch({ charges }: { charges: ChargeSelection }) {
   );
 }
 
-/** Los delitos elegidos, cada uno retocable: el código cambia sin aviso y la tabla de Tai puede quedarse atrás. */
+/** Los delitos elegidos, cada uno retocable: el código cambia sin aviso y la tabla de ODIN puede quedarse atrás. */
 export function ChargeList({ charges }: { charges: ChargeSelection }) {
   useModel(charges);
   return (

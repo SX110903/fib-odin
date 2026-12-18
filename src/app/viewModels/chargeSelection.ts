@@ -51,7 +51,7 @@ export class ChargeSelection extends Observable {
     return this.found.length > 0;
   }
 
-  /** Se ha escrito algo y el código que lleva Tai no lo trae: toca añadirlo a mano. */
+  /** Se ha escrito algo y el código que lleva ODIN no lo trae: toca añadirlo a mano. */
   get nothingFound(): boolean {
     return this.state.search.trim().length > 0 && this.found.length === 0;
   }

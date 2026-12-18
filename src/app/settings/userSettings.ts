@@ -5,7 +5,7 @@ import { RoleTemplate } from '../../core/roles/roleTemplate';
 type UserSettingsInit = Partial<Omit<UserSettings, 'with' | 'equals'>>;
 
 /**
- * Lo que Tai recuerda entre usos: la plantilla del rol, quién firma los informes y quién pide
+ * Lo que ODIN recuerda entre usos: la plantilla del rol, quién firma los informes y quién pide
  * las órdenes de busca y captura, ante qué tribunal y desde dónde.
  */
 export class UserSettings {

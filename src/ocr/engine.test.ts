@@ -42,7 +42,7 @@ describe('engine', () => {
     const failed = warmUpEngine();
     expect(engineStatus()).toBe('cargando');
     await expect(failed).rejects.toBeInstanceOf(OcrUnavailableException);
-    await expect(failed).rejects.toThrow('No se ha podido cargar el OCR que lleva Tai dentro.');
+    await expect(failed).rejects.toThrow('No se ha podido cargar el OCR que lleva ODIN dentro.');
     expect(engineStatus()).toBe('no disponible. Failed to fetch /paddle/det.onnx');
 
     FakeWorker.answer = (r) => ({ type: 'done', id: r.id });

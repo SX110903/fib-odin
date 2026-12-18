@@ -6,3 +6,4 @@ public/ocr/
 bench/corpus/out/
 bench/models/
 capturas-reales/
+*.tsbuildinfo

@@ -1,5 +1,5 @@
 /**
- * Lo que enlaza la hoja del Informe TI (ReportPage.axaml), con los nombres de ReportViewModel.
+ * Lo que enlaza la hoja del informe del ERT, con los nombres de ReportViewModel. La hoja no usa todos.
  * Los DerivedText van ya por su valor: date es Date.Value.
  */
 export interface ReportSheetData {

@@ -64,11 +64,20 @@ describe('New document', () => {
     }
   });
 
-  it('fields typed by hand can still be cleared once a message has carried them', async () => {
+  it('fields typed by hand can still be cleared once the ficha message has carried them', async () => {
     const bench = Workbench.withCapture();
-    bench.main.code.value = '#ZT4R';
-    bench.main.isFemale = true;
-    await bench.main.lines[0].copyAsync();
+    const main = bench.main;
+    main.name.value = 'Lya Frost';
+    main.code.value = '#ZT4R';
+    main.isFemale = true;
+    main.age.value = '24';
+    main.ethnicity.value = 'Caucásica';
+    main.residence.value = 'Vinewood';
+    main.activeByC.value = '0';
+    main.bolos.value = '0';
+    main.arrests.value = '2';
+    expect(main.lines[9].isReady).toBe(true);
+    await bench.main.lines[9].copyAsync();
     expect(bench.main.newDocumentCommand.canExecute()).toBe(true);
 
     await bench.main.startOverAsync();
@@ -77,7 +86,7 @@ describe('New document', () => {
     expect(bench.main.code.value).toBe('');
   });
 
-  it('leaves Tai as freshly opened', async () => {
+  it('leaves ODIN as freshly opened', async () => {
     const fresh = Workbench.withCapture();
     const bench = Workbench.withCapture();
     const main = bench.main;
@@ -188,7 +197,7 @@ describe('New document', () => {
     bench.warrant.court = 'Tribunal de Paleto';
     bench.warrant.signPlace = 'Paleto Bay';
     bench.main.program = 'CaraMatch';
-    bench.main.scope = 'nacional';
+    bench.main.user = 'nacional';
     await bench.main.dismissWelcomeCommand.execute();
 
     await bench.main.startOverAsync();
@@ -261,10 +270,15 @@ describe('New document', () => {
     await bench.main.startOverAsync();
     expect(bench.dialogs.confirmations).toHaveLength(1);
 
+    // El inicio del rol no lleva nada de la ficha: la corrección aún no ha salido.
     await bench.main.lines[0].copyAsync();
     await bench.main.startOverAsync();
+    expect(bench.dialogs.confirmations).toHaveLength(2);
 
-    expect(bench.dialogs.confirmations).toHaveLength(1);
+    await bench.main.lines[9].copyAsync();
+    await bench.main.startOverAsync();
+
+    expect(bench.dialogs.confirmations).toHaveLength(2);
     expect(bench.main.name.value).toBe('');
   });
 
@@ -279,6 +293,47 @@ describe('New document', () => {
 
     expect(bench.dialogs.confirmations).toEqual([]);
     expect(bench.main.name.value).toBe('');
+  });
+
+  it('the report only carries the name and the code: other corrections wait for the ficha message', async () => {
+    const bench = Workbench.withCapture();
+    await bench.readSampleAsync();
+    bench.main.age.value = '77';
+    bench.report.agent = 'Mega Smith';
+    bench.report.requester = 'LSSD - Takashy Carter';
+    bench.report.ticket = 'RF- 969';
+    bench.dialogs.answer = () => false;
+
+    await bench.report.copyAsync();
+    expect(bench.clipboard.image).not.toBeNull();
+    await bench.main.startOverAsync();
+    expect(bench.dialogs.confirmations).toHaveLength(1);
+    expect(bench.main.age.value).toBe('77');
+
+    await bench.main.lines[9].copyAsync();
+    await bench.main.startOverAsync();
+
+    expect(bench.dialogs.confirmations).toHaveLength(1);
+    expect(bench.main.age.value).toBe('');
+  });
+
+  it('something typed and then erased is not work', async () => {
+    const bench = Workbench.withCapture();
+    bench.main.name.value = 'a';
+    bench.main.name.value = '';
+
+    expect(bench.main.hasPendingWork).toBe(false);
+  });
+
+  it('messages copied without a ficha can be cleared', async () => {
+    const bench = Workbench.withCapture();
+    await bench.main.copyNext();
+    expect(bench.main.newDocumentCommand.canExecute()).toBe(true);
+
+    await bench.main.startOverAsync();
+
+    expect(bench.dialogs.confirmations).toEqual([]);
+    expect(bench.main.copiedLines.size).toBe(0);
   });
 
   it('what was corrected in a ficha goes away with it', async () => {

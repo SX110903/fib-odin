@@ -18,10 +18,10 @@ export function Header({ main }: { main: MainViewModel }) {
   return (
     <>
       <header className="header">
-        <img className="logo" src="/img/tai.png" width={44} height={44} alt="" />
+        <img className="logo" src="/img/ert.png" width={44} height={44} alt="" />
         <div className="header-text">
-          <h1 className="title">Tai</h1>
-          <p className="subtitle">Pega la ficha del MDC y copia los cuatro mensajes del reconocimiento facial.</p>
+          <h1 className="title">ODIN</h1>
+          <p className="subtitle">Evidence Response Team · FIB. Pega la ficha del MDC, copia los roles y saca el informe.</p>
         </div>
         <div className="header-actions">
           <button
@@ -48,7 +48,7 @@ export function Header({ main }: { main: MainViewModel }) {
             className="button toggle"
             aria-pressed={main.showTemplate}
             onClick={() => (main.showTemplate = !main.showTemplate)}
-            title="Nombre del programa y alcance de la búsqueda"
+            title="Nombre del sistema y usuario con el que entras"
           >
             <Icon name="settings" />
             Plantilla
@@ -61,10 +61,10 @@ export function Header({ main }: { main: MainViewModel }) {
           <Labeled label="Programa">
             <TextInput lazy value={main.program} onValue={(value) => (main.program = value)} />
           </Labeled>
-          <Labeled label="Base de datos a nivel">
-            <TextInput lazy value={main.scope} onValue={(value) => (main.scope = value)} />
+          <Labeled label="Usuario">
+            <TextInput lazy value={main.user} onValue={(value) => (main.user = value)} />
           </Labeled>
-          <p className="subtitle template-note">Se guarda en tu equipo. Por defecto: FaceSDK, estatal.</p>
+          <p className="subtitle template-note">Se guarda en tu equipo. Por defecto: ODIN, A.W465.</p>
         </section>
       )}
     </>
@@ -91,14 +91,14 @@ export function Welcome({ main }: { main: MainViewModel }) {
           Hola. ¿Cómo firmas los informes?
         </h2>
         <p className="subtitle">
-          Escribe tu nombre y placa tal como van en el Informe TI. Lo guardo en tu equipo y no vuelvo a preguntar. Si no
+          Escribe tu nombre tal como va en el informe del ERT. Lo guardo en tu equipo y no vuelvo a preguntar. Si no
           haces informes, puedes dejarlo.
         </p>
         <TextInput
           lazy
           className="welcome-input"
-          aria-label="Agente resolutor"
-          placeholder="Nombre [placa]"
+          aria-label="Agente a cargo"
+          placeholder="Nombre Apellido"
           value={main.report.agent}
           onValue={(value) => (main.report.agent = value)}
           onKeyDown={enterCommits}

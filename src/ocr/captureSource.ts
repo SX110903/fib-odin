@@ -13,14 +13,14 @@ const Types = ['image/png', 'image/jpeg', 'image/bmp', 'image/gif', 'image/webp'
 const TooBig = 'La imagen pasa de 20 MB. Recorta solo la ficha y vuelve a probar.';
 const Unreadable = 'Esa imagen no se puede leer. Prueba con una captura en PNG o JPG.';
 
-/** Qué imágenes acepta Tai y con qué límites, vengan de un archivo, de arrastrar o del portapapeles. */
+/** Qué imágenes acepta ODIN y con qué límites, vengan de un archivo, de arrastrar o del portapapeles. */
 export class CaptureSource {
   static readonly maxBytes = 20 * 1024 * 1024;
 
   /** Para el accept del selector de archivos. */
   static readonly extensions: readonly string[] = ['.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp'];
 
-  static readonly notAnImage = 'Ese archivo no es una imagen que Tai sepa leer (PNG, JPG, BMP, GIF o WEBP).';
+  static readonly notAnImage = 'Ese archivo no es una imagen que ODIN sepa leer (PNG, JPG, BMP, GIF o WEBP).';
 
   static readonly unreadable = Unreadable;
 

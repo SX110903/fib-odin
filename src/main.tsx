@@ -28,7 +28,7 @@ const main = new MainViewModel({
 });
 
 // Como «Nuevo documento», cerrar o recargar la pestaña pregunta antes de tirar lo escrito que aún
-// no ha salido de Tai. Sin nada pendiente se va sin preguntar.
+// no ha salido de ODIN. Sin nada pendiente se va sin preguntar.
 window.addEventListener('beforeunload', (event) => {
   if (main.hasPendingWork) {
     event.preventDefault();

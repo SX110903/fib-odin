@@ -1,25 +1,25 @@
 import { ChatText } from './chatText';
 
-const defaultProgram = 'FaceSDK';
-const defaultScope = 'estatal';
+const defaultProgram = 'ODIN';
+const defaultUser = 'A.W465';
 
-/** Lo que cambia de un servidor a otro: el nombre del programa y su alcance. */
+/** Lo que cambia de un agente a otro: el nombre del sistema y el usuario con el que entra. */
 export class RoleTemplate {
-  static readonly default = new RoleTemplate(defaultProgram, defaultScope);
+  static readonly default = new RoleTemplate(defaultProgram, defaultUser);
 
   readonly program: string;
 
-  /** Se usa en "la base de datos a nivel {scope}". */
-  readonly scope: string;
+  /** Se usa en la pantalla de inicio de sesión: "S.O. {program} Usuario: {user}". */
+  readonly user: string;
 
-  constructor(program: string, scope: string) {
+  constructor(program: string, user: string) {
     this.program = orDefault(ChatText.clean(program, 30), defaultProgram);
-    this.scope = orDefault(ChatText.clean(scope, 30), defaultScope);
+    this.user = orDefault(ChatText.clean(user, 30), defaultUser);
   }
 
   /** La igualdad por valor del record de escritorio: la página no guarda una plantilla que no cambia. */
   equals(other: RoleTemplate): boolean {
-    return this.program === other.program && this.scope === other.scope;
+    return this.program === other.program && this.user === other.user;
   }
 }
 

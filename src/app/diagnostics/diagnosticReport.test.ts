@@ -14,9 +14,9 @@ describe('DiagnosticReport', () => {
   it('the issue link opens the error form with the title and the version filled in', () => {
     const url = new URL(DiagnosticReport.issueUrl);
 
-    expect(url.origin + url.pathname).toBe('https://github.com/SX110903/facesdk-web/issues/new');
+    expect(url.origin + url.pathname).toBe('https://github.com/SX110903/fib-odin/issues/new');
     expect(url.searchParams.get('template')).toBe('error.yml');
-    expect(url.searchParams.get('title')).toBe('Problema con Tai web ' + DiagnosticReport.version);
+    expect(url.searchParams.get('title')).toBe('Problema con ODIN web ' + DiagnosticReport.version);
     expect(url.searchParams.get('version')).toBe(DiagnosticReport.version);
   });
 
@@ -24,7 +24,7 @@ describe('DiagnosticReport', () => {
     const summary = DiagnosticReport.summary(new FakeEngine(null), 'Leída en 0,4 s.');
 
     const lines = summary.split('\n').map((line) => line.trim()).filter((line) => line.length > 0);
-    expect(lines[0]).toBe('Tai web ' + DiagnosticReport.version);
+    expect(lines[0]).toBe('ODIN web ' + DiagnosticReport.version);
     expect(lines[1]).toMatch(/^Navegador: /);
     expect(lines[2]).toMatch(/^Aislamiento entre orígenes: (sí|no)$/);
     expect(lines[3]).toBe('Motor de lectura: sin cargar');

@@ -24,7 +24,7 @@ export class WarrantRequest {
     'Documentos de identidad',
   ];
 
-  /** La fecha de la firma, en UTC+0 como todo lo que fecha Tai. */
+  /** La fecha de la firma, en UTC+0 como todo lo que fecha ODIN. */
   static signDate(now: Date): string {
     return utcDay(now);
   }

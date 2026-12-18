@@ -26,10 +26,6 @@ export class RoleLineViewModel extends Observable {
     this.copyCommand = new DelegateCommand(() => this.copyAsync(), () => this.isReady && canCopy());
   }
 
-  get shortcut(): string {
-    return `Ctrl+${this.number}`;
-  }
-
   get command(): string {
     return this.line.command;
   }

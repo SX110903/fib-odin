@@ -7,7 +7,8 @@ import './sheet.css';
 
 const hidden = { visibility: 'hidden' } as const;
 
-// La firma ocupa este ancho; un nombre más largo se encoge para caber, como en su Viewbox.
+// La firma ocupa el ancho de su caja (320 si aún no se ve); un nombre más largo se encoge para
+// caber, como en su Viewbox.
 const signatureWidth = 320;
 
 // La firma va en Caveat. Se pide ya para que, cuando se mida una firma, la letra esté cargada o
@@ -138,7 +139,8 @@ export function Signature({ top, name, role, size = 40, pending, showPending = t
     const node = handwriting.current!;
     const fit = () => {
       const width = node.offsetWidth;
-      node.style.transform = width > signatureWidth ? `scale(${signatureWidth / width})` : '';
+      const room = node.parentElement?.clientWidth || signatureWidth;
+      node.style.transform = width > room ? `scale(${room / width})` : '';
     };
 
     fit();

@@ -38,12 +38,12 @@ export interface DocumentServices {
 const invalidFileNameChars = /[<>:"/\\|?*\p{Cc}\p{Cf}\p{Noncharacter_Code_Point}]/gu;
 
 /**
- * Un documento que sale de Tai como imagen: se copia al portapapeles o se guarda en PNG o en PDF.
+ * Un documento que sale de ODIN como imagen: se copia al portapapeles o se guarda en PNG o en PDF.
  * Antes de generarlo pide lo que le falte y después cuenta lo que ha pasado, en la barra de
  * estado y junto al propio documento.
  */
 export abstract class ExportableDocument extends Observable {
-  /** Se ha copiado o guardado: el documento ya ha salido de Tai. */
+  /** Se ha copiado o guardado: el documento ya ha salido de ODIN. */
   readonly exported = new Signal();
 
   /** El usuario ha escrito o cambiado algo del caso. */
@@ -91,7 +91,7 @@ export abstract class ExportableDocument extends Observable {
   /** El nombre que se propone al guardar, con la extensión del formato elegido. */
   abstract suggestedFileName(extension: string): string;
 
-  /** Deja el documento como al abrir Tai para empezar otro caso. Lo que se recuerda entre usos se queda. */
+  /** Deja el documento como al abrir ODIN para empezar otro caso. Lo que se recuerda entre usos se queda. */
   clear(): void {
     this.clearCase();
     this.pendingEdits = false;
@@ -188,7 +188,7 @@ export abstract class ExportableDocument extends Observable {
     }
 
     if (!this.services.settings.update(() => changed)) {
-      this.tell('No he podido guardar tus datos; se usarán hasta que cierres Tai.', StatusKind.Warning);
+      this.tell('No he podido guardar tus datos; se usarán hasta que cierres ODIN.', StatusKind.Warning);
     }
 
     for (const property of properties) {

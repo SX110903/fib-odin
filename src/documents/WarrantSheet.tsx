@@ -161,7 +161,7 @@ export function WarrantSheet({ data, editable = false, onEdit, onCommand, charge
                 )}
               </div>
               <div className="columnas" style={{ gap: 8 }}>
-                {/* El del Informe TI lo pone Tai y no se cambia. */}
+                {/* El del Informe TI lo pone ODIN y no se cambia. */}
                 <Line label="Tipo:">
                   <Choice className="detalle" value={item.kind} options={data.evidenceKindNames} hint="Seleccionar tipo"
                     label="Tipo:" edit={item.canRemove ? edit(`evidence.${i}.kind`) : undefined} />

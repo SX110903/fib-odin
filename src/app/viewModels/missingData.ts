@@ -18,9 +18,9 @@ export class MissingData {
     private readonly warrant: WarrantRequestViewModel,
   ) {}
 
-  /** Primero lo del caso, luego lo que no se sacó de la ficha. */
+  /** Primero lo del caso, luego lo que el informe saca de la ficha y no se leyó: el nombre y el HASH. */
   forReport(): readonly MissingDatum[] {
-    return unfilled([...this.reportData(), ...this.fichaData()]);
+    return unfilled([...this.reportData(), ...this.fichaData([this.form.name, this.form.code])]);
   }
 
   /**
@@ -38,9 +38,9 @@ export class MissingData {
   private reportData(): MissingDatum[] {
     const report = this.report;
     return [
-      new TextDatum('Agente resolutor', 'Nombre [placa]', report.agent, (value) => (report.agent = value)),
-      new TextDatum('Solicitante', 'Nombre [placa]', report.requester, (value) => (report.requester = value)),
-      ...this.recognitionData(),
+      new TextDatum('Agente a cargo', 'Nombre Apellido', report.agent, (value) => (report.agent = value)),
+      new TextDatum('Solicitante', 'LSSD - Nombre Apellido', report.requester, (value) => (report.requester = value)),
+      new TextDatum('Tipo de solicitud y N°', 'RF- 969', report.ticket, (value) => (report.ticket = value)),
     ];
   }
 
@@ -79,8 +79,8 @@ export class MissingData {
     ];
   }
 
-  private fichaData(): MissingDatum[] {
-    return this.form.fields.map((field) =>
+  private fichaData(fields: readonly EditableField[] = this.form.fields): MissingDatum[] {
+    return fields.map((field) =>
       field === this.form.gender
         ? new TextDatum(field.label, '', field.value, (value) => (field.value = value), [Male, Female])
         : new TextDatum(field.label, this.form.hintFor(field), field.value, (value) => (field.value = value)),

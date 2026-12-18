@@ -22,7 +22,7 @@ function leave(): boolean {
   return event.defaultPrevented;
 }
 
-it('al cerrar o recargar la pestaña pregunta antes, solo si hay algo escrito que no ha salido de Tai', () => {
+it('al cerrar o recargar la pestaña pregunta antes, solo si hay algo escrito que no ha salido de ODIN', () => {
   expect(leave()).toBe(false);
 
   fireEvent.change(screen.getByRole('textbox', { name: 'Nombre' }), { target: { value: 'Dario Fuentes' } });

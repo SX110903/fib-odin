@@ -4,7 +4,7 @@ import { filling, Workbench } from '../testing/workbench';
 import type { MissingDataViewModel } from './missingDataViewModel';
 import { StatusKind } from './statusKind';
 
-const reportFile = 'Informe TI Iker Soto #KQRT.pdf';
+const reportFile = 'Informe ERT Iker Soto #KQRT.pdf';
 const warrantFile = 'Solicitud de Busca y Captura Iker Soto #KQRT.pdf';
 
 // Una ficha leída y todo lo que piden los dos documentos.
@@ -13,8 +13,7 @@ async function ready(): Promise<Workbench> {
   await bench.readSampleAsync();
   bench.report.agent = 'Ana Ruiz [1234]';
   bench.report.requester = 'Luis Vega';
-  bench.report.ticket = '4821';
-  bench.report.match = '97';
+  bench.report.ticket = 'RF- 4821';
   bench.main.isWarrantNeeded = true;
   bench.warrant.prosecutor = 'Elena Soto';
   bench.warrant.caseNumber = 'SADJ-2026-0101';
@@ -24,10 +23,9 @@ async function ready(): Promise<Workbench> {
 }
 
 function fillIn(missing: MissingDataViewModel): void {
-  filling.text(missing, 'Agente resolutor').value = 'Ana Ruiz [1234]';
+  filling.text(missing, 'Agente a cargo').value = 'Ana Ruiz [1234]';
   filling.text(missing, 'Solicitante').value = 'Luis Vega';
-  filling.text(missing, 'Ticket').value = '4821';
-  filling.text(missing, 'Coincidencia (%)').value = '97';
+  filling.text(missing, 'Tipo de solicitud y N°').value = 'RF- 4821';
   filling.text(missing, 'Número de causa').value = 'SADJ-2026-0101';
   filling.text(missing, 'Fiscal solicitante').value = 'Elena Soto';
   filling.text(missing, 'Motivo y hechos').value = 'Emboscada a dos agentes en Joshua Road.';
@@ -49,10 +47,9 @@ describe('Saving both documents', () => {
     expect(bench.dialogs.asked).toHaveLength(1);
     const [asked] = bench.dialogs.asked;
     expect(filling.labels(asked)).toEqual([
-      'Agente resolutor',
+      'Agente a cargo',
       'Solicitante',
-      'Ticket',
-      'Coincidencia (%)',
+      'Tipo de solicitud y N°',
       'Número de causa',
       'Fiscal solicitante',
       'Motivo y hechos',
@@ -60,7 +57,7 @@ describe('Saving both documents', () => {
     ]);
     expect(asked.accept).toBe('Generar los dos documentos');
     expect(filling.text(asked, 'Motivo y hechos').isLong).toBe(true);
-    expect(filling.text(asked, 'Ticket').isLong).toBe(false);
+    expect(filling.text(asked, 'Tipo de solicitud y N°').isLong).toBe(false);
     expect(bench.dialogs.saved).toEqual([]);
     expect(bench.main.status).toBe('Los dos documentos se generarán cuando tengan todos los datos.');
     expect(bench.main.statusKind).toBe(StatusKind.Info);
@@ -70,10 +67,9 @@ describe('Saving both documents', () => {
     const bench = Workbench.withCapture();
 
     expect(bench.main.missingDataForBoth().map((datum) => datum.label)).toEqual([
-      'Agente resolutor',
+      'Agente a cargo',
       'Solicitante',
-      'Ticket',
-      'Coincidencia (%)',
+      'Tipo de solicitud y N°',
       'Número de causa',
       'Fiscal solicitante',
       'Motivo y hechos',
@@ -128,8 +124,7 @@ describe('Saving both documents', () => {
       expect((await text(file.blob)).slice(0, 5)).toBe('%PDF-');
     }
 
-    expect(bench.report.ticket).toBe('4821');
-    expect(bench.report.match).toBe('97');
+    expect(bench.report.ticket).toBe('RF- 4821');
     expect(bench.warrant.caseNumber).toBe('SADJ-2026-0101');
     expect(bench.warrant.facts).toBe('Emboscada a dos agentes en Joshua Road.');
     expect(bench.warrant.charges.chosen.map((charge) => charge.article)).toEqual(['Código Penal, Art. 8.7']);
@@ -216,7 +211,7 @@ describe('Saving both documents', () => {
     await bench.main.saveBothAsync();
 
     expect(drawnWhenChosen).toEqual([]);
-    expect(drawn).toEqual(['Informe Técnico TI', 'Solicitud de Orden de Busca y Captura']);
+    expect(drawn).toEqual(['Informe Oficial ERT', 'Solicitud de Orden de Busca y Captura']);
   });
 
   it('while both are being saved, a second click or a copy of either starts nothing', async () => {

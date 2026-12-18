@@ -4,10 +4,12 @@ import type { RoleLineViewModel } from '../app/viewModels/roleLineViewModel';
 import { classes, perform } from './binding';
 import { Icon } from './icons';
 
-/** «Mensajes para el chat»: los cuatro, «Copiar siguiente» y por cuál se va. */
+/** «Mensajes para el chat»: todos, «Copiar siguiente» y por cuál se va. */
 export function Messages({ main }: { main: MainViewModel }) {
   const next = main.lines.find((line) => line.isNext);
   const canCopyNext = next !== undefined && !main.isReading;
+  // Sin ficha se puede ir copiando el inicio, pero lo que destaca es traerla.
+  const lead = main.hasFicha;
   const row = useRef<HTMLDivElement>(null);
 
   // Tras leer una ficha, la fila de «Copiar siguiente» a la vista: en una ventana estrecha o baja
@@ -24,13 +26,13 @@ export function Messages({ main }: { main: MainViewModel }) {
         <h2 id="messages-title" className="section">
           Mensajes para el chat
         </h2>
-        <p className="hint">Cópialos en orden y pégalos en el juego. También con Ctrl+1 a Ctrl+4.</p>
+        <p className="hint">Cópialos en orden con Espacio y pégalos en el juego. Los ocho primeros no necesitan la ficha.</p>
       </div>
 
       <div className="copy-next" ref={row}>
         <button
           type="button"
-          className={classes('button', canCopyNext && 'primary')}
+          className={classes('button', canCopyNext && lead && 'primary')}
           aria-disabled={!canCopyNext}
           onClick={() => perform(main, main.copyNext())}
           aria-keyshortcuts="Space"
@@ -68,11 +70,9 @@ function MessageCard({ main, line }: { main: MainViewModel; line: RoleLineViewMo
       <div className="message-actions">
         <button
           type="button"
-          className={classes('button copy', line.isNext && canCopy && 'primary', line.justCopied && 'copied')}
+          className={classes('button copy', line.isNext && canCopy && main.hasFicha && 'primary', line.justCopied && 'copied')}
           aria-disabled={!canCopy}
           onClick={() => perform(main, line.copyCommand.execute())}
-          title={line.shortcut}
-          aria-keyshortcuts={`Control+${line.number}`}
         >
           {line.justCopied ? (
             <>

@@ -11,7 +11,7 @@ export class EvidenceViewModel extends Observable {
 
   private readonly state: { number: number; kind: string; link: string };
 
-  /** isRecognition: el Informe TI que genera Tai con la solicitud; va siempre y no se puede quitar. */
+  /** isRecognition: el Informe TI que genera ODIN con la solicitud; va siempre y no se puede quitar. */
   constructor(
     kind: string,
     readonly isRecognition: boolean = false,
